@@ -17,6 +17,7 @@ import AdvancedsearchForm from '~/components/search/advancedsearch-form';
 import CircleSpinner from '~/components/spinner/circle-spinner';
 import { AlertException, markdownToHtml } from '~/helpers/alert';
 import { Endpoints } from '~/helpers/endpoints';
+import { getLibraryItems } from '~/helpers/library';
 import { StatusHelper } from '~/helpers/status';
 
 export default component$(() => {
@@ -34,28 +35,7 @@ export default component$(() => {
       }
 
       const response = await axios.post(url, query);
-      const library = response.data as LibraryIndex;
-      const items = library.items;
-      const multiItems = library.multiItems ?? [];
-
-      const itemsIds = new Set<string>();
-      items.forEach(({ id }) => itemsIds.add(id));
-
-      const multiItemsToShow = multiItems.filter((multiItem) => {
-        return multiItem.indexLineIds.some((id) => itemsIds.has(id));
-      });
-
-      const idsToRemove = new Set<string>();
-      multiItemsToShow.forEach(({ indexLineIds }) => {
-        indexLineIds.forEach((id) => idsToRemove.add(id));
-      });
-
-      const itemsToShow = items.filter((item) => !idsToRemove.has(item.id));
-
-      const itemsMerged = [...itemsToShow, ...multiItemsToShow];
-      itemsMerged.sort((a, b) => b.timestamp - a.timestamp);
-
-      return itemsMerged;
+      return getLibraryItems(response.data as LibraryIndex);
     } catch (err: any) {
       if (axios.isAxiosError(err)) {
         switch (err.response?.status) {
