@@ -1,0 +1,1 @@
+import{A as r,f as n,a,c as d,z as e,i as p}from"./q-DcufG71d.js";import{a as l,d as s}from"./q-yuzUQWQZ.js";const b=t=>{const o=`${r(l).localId}-group-label`;return n(s,{groupLabelId:o}),a("div",{"aria-labelledby":o,role:"group",...t,children:e(p,null,3,"qy_0")},{role:d},0,"qy_1")};export{b as s_MuL7Z5EpF0U};

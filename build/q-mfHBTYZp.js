@@ -1,0 +1,1 @@
+import{N as s,A as a,a as n,c as i,z as r,i as o}from"./q-DcufG71d.js";import{s as c}from"./q-BIo36QKW.js";const m=e=>{s();const t=a(c);return n("span",{"aria-hidden":"true",...e,children:t.isSelectedSig.value&&r(o,null,3,"7J_0")},{"aria-hidden":i},0,"7J_1")};export{m as s_hn4de05FmwI};

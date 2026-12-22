@@ -1,0 +1,6 @@
+import{m as s,b as c,n as a,a as v,I as r,F as i}from"./q-DcufG71d.js";import{_ as l}from"./q-BKZ00VYc.js";import{O as d}from"./q-DsIr58GH.js";const p=()=>{const[e]=s();return e.value==="vertical"?e.value:void 0},m=Object.freeze(Object.defineProperty({__proto__:null,s_BS2PtnkZRfs:p},Symbol.toStringTag,{value:"Module"})),b=e=>{const _=c(e,["orientation","decorative"]),o=a(i(()=>l(()=>Promise.resolve().then(()=>z),void 0),"s_CHUpN9GBzYs",[e])),n=a(i(()=>l(()=>Promise.resolve().then(()=>m),void 0),"s_BS2PtnkZRfs",[o]));return v("div",{get"data-orientation"(){return o.value},get role(){return e.decorative?"none":"separator"},get"aria-orientation"(){return e.decorative?null:n.value??null},..._},{"data-orientation":r(t=>t.value,[o]),role:r(t=>t.decorative?"none":"separator",[e]),"aria-orientation":r((t,u)=>u.decorative?null:t.value??null,[n,e])},0,"0A_0")},f=()=>{const[e]=s();return d.includes(e.orientation??"horizontal")?e.orientation??"horizontal":(console.warn(`Invalid prop 'orientation' of value '${e.orientation??"horizontal"}' supplied to 'separator',
+        expected one of:
+        - horizontal
+        - vertical
+
+        Defaulting to 'horizontal'.`),"horizontal")},z=Object.freeze(Object.defineProperty({__proto__:null,s_CHUpN9GBzYs:f},Symbol.toStringTag,{value:"Module"}));export{p as s_BS2PtnkZRfs,f as s_CHUpN9GBzYs,b as s_miNk6V2udYk};

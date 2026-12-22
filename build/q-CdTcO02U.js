@@ -1,0 +1,1 @@
+import{A as o,a as i,z as s,i as r}from"./q-DcufG71d.js";import{m as c}from"./q-DWLijZww.js";const l=n=>{const t=`${o(c).localId}-description`;return i("p",{id:t,...n,children:s(r,null,3,"On_0")},null,0,"On_1")};export{l as s_A2SmgbRA00I};

@@ -1,0 +1,1 @@
+import{S as r}from"./q-DcufG71d.js";const i=t=>{const e=t.cloneNode(!0);Object.assign(e.style,{overflow:"visible",height:"auto",maxHeight:"none",opacity:"0",visibility:"hidden",display:"block"}),e.removeAttribute("hidden"),t.after(e);const o=e.offsetHeight;return e.remove(),o};export{r as _hW,i as s_FcZ4KfgFEDg};

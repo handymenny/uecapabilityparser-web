@@ -1,0 +1,1 @@
+import{A as r,a as n,c as o,I as e,z as s,i as c}from"./q-DcufG71d.js";import{t as l}from"./q-ChGE28mT.js";const m=a=>{const t=r(l);return n("div",{role:"tablist",get"aria-orientation"(){return t.vertical?"vertical":void 0},...a,children:s(c,null,3,"Hn_0")},{role:o,"aria-orientation":e(i=>i.vertical?"vertical":void 0,[t])},0,"Hn_1")};export{m as s_wcu1bYSJ920};

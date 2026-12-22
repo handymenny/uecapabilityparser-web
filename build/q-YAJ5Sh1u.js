@@ -1,0 +1,1 @@
+import{m as r}from"./q-DcufG71d.js";import{S as i}from"./q-DcufG71d.js";const s=()=>{const[a,o]=r();a.value=o.url.searchParams.get("id")??new URLSearchParams(window?.location.search).get("id")??""};export{i as _hW,s as s_HjDTTLTuCps};

@@ -1,0 +1,1 @@
+import{A as s,a as t,I as e,z as n,i as r}from"./q-DcufG71d.js";import{c}from"./q-DDUZ9muV.js";const b=d=>{const i=s(c),a=`${i.localId}-description`;return t("div",{id:a,get"data-disabled"(){return i.isDisabledSig.value?"":void 0},...d,children:n(r,null,3,"Zv_0")},{"data-disabled":e(o=>o.isDisabledSig.value?"":void 0,[i])},0,"Zv_1")};export{b as s_dRZHgF6U3cA};

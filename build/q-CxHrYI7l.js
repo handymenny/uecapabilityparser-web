@@ -1,0 +1,1 @@
+import{m}from"./q-DcufG71d.js";import{S as u}from"./q-DcufG71d.js";import{h as p}from"./q-DuCrv8Lk.js";const l=({track:s,cleanup:r})=>{const[a,e,o]=m();!s(()=>a.value&&e.modal&&!e.manual)||!o.value||r(p(o.value))};export{u as _hW,l as s_FovcSg2LgeE};

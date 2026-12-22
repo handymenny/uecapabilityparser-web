@@ -1,0 +1,1 @@
+import{m}from"./q-DcufG71d.js";import{S as u}from"./q-DcufG71d.js";import{m as c,p as a}from"./q-BObwyTZZ.js";const t=({track:o,cleanup:r})=>{const[s,e,l]=m();o(()=>s.value&&l.modal&&!l.manual)&&(e.value&&c(e.value),a.disablePageScroll(),r(()=>a.enablePageScroll()))};export{u as _hW,t as s_6lcFv2LfNN0};

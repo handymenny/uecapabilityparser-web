@@ -1,0 +1,1 @@
+import{S as r}from"./q-BIo36QKW.js";import{A as t,a as s,c as a,z as n,i as c}from"./q-DcufG71d.js";const m=o=>{const e=`${t(r).localId}-error-message`;return s("div",{role:"alert",id:e,...o,children:n(c,null,3,"oQ_0")},{role:a},0,"oQ_1")};export{m as s_qYl6gUQIvTw};

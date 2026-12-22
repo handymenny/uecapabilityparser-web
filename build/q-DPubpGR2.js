@@ -1,0 +1,1 @@
+import{A as t,a as i,c,z as e,i as s}from"./q-DcufG71d.js";import{c as l}from"./q-DDUZ9muV.js";const x=o=>{const n=`${t(l).localId}-inline`;return i("div",{id:n,role:"listbox",...o,children:e(s,null,3,"5u_0")},{role:c},0,"5u_1")};export{x as s_3VRpO4nZeXM};

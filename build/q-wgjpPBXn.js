@@ -1,0 +1,1 @@
+import{A as t,a,I as s,z as d,i as e}from"./q-DcufG71d.js";import{d as p}from"./q-yuzUQWQZ.js";const I=o=>{const r=t(p);return a("span",{get id(){return r.groupLabelId},...o,children:d(e,null,3,"aA_0")},{id:s(n=>n.groupLabelId,[r])},0,"aA_1")};export{I as s_r0VnRTzVmIY};

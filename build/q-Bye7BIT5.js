@@ -1,0 +1,1 @@
+import{R as i,I as s}from"./q-DcufG71d.js";const h=l=>i("div",null,{class:s(t=>["tooltip-arrow",t.class],[l]),style:s(t=>({width:`${t.width??10}px`,height:`${t.height??5}px`}),[l])},null,3,"Pt_0");export{h as s_qV02ec42dD8};

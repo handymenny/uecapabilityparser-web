@@ -1,0 +1,1 @@
+import{C as a}from"./q-B0BGxF2t.js";import{z as i,c as r,i as o}from"./q-DcufG71d.js";const d=t=>i(a,{"data-indicator":!0,...t,children:i(o,null,3,"GV_0"),[r]:{"data-indicator":r}},0,"GV_1");export{d as s_K5dIiYh1sxg};

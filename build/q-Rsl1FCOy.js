@@ -1,0 +1,1 @@
+import{C as e}from"./q-Bo1Gl_DB.js";import{b as a,d as o,f as l,a as m,z as r,i as c}from"./q-DcufG71d.js";const b=t=>{const i=a(t,["initialStates","itemCount"]),n={items:o(Array.from({length:t.itemCount},(u,s)=>t.initialStates?.[s]??!1))};return l(e,n),m("div",{...i,children:r(c,null,3,"El_2")},null,0,"El_3")};export{b as s_4fPpmvSVubA};

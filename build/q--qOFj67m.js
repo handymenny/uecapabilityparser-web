@@ -1,0 +1,63 @@
+const n=`/* This only applies when popover isn't supported */
+@supports not selector(:popover-open) {
+  /* The polyfill adds this class when popped out */
+  [popover]:not(.\\:popover-open) {
+    display: none;
+  }
+}
+
+.popover-closing {
+  display: block !important;
+}
+
+/* Strips the user agent styles from the popover when in floating mode */
+@layer qwik-ui {
+  [data-qui-popover-panel]:not(:popover-open):not(.popover-closing) {
+    display: none !important;
+  }
+
+  [data-floating] {
+    margin: unset;
+    padding: unset;
+    border: unset;
+    overflow: unset;
+    position: absolute;
+  }
+
+  [data-floating='fixed'] {
+    position: fixed;
+  }
+
+  [data-qui-popover-panel][role='listbox'] {
+    min-width: var(--qwikui-popover-anchor-width);
+  }
+}
+
+/** override the polyfill's layer, which gets dynamically imported later on. */
+@layer popover-polyfill {
+  [data-floating] {
+    margin: unset;
+    padding: unset;
+    border: unset;
+    overflow: unset;
+    position: absolute;
+  }
+
+  [data-floating='fixed'] {
+    position: fixed;
+  }
+}
+
+@layer qwik-ui {
+  body:has(
+    [data-modal-scope='auto'] [popover='auto']:popover-open,
+    [data-modal-scope='manual'] :popover-open
+  ) {
+    pointer-events: none;
+  }
+
+  [data-modal-scope]:has(:popover-open) {
+    pointer-events: auto;
+  }
+}
+`;export{n as p};

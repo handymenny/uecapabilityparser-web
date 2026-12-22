@@ -1,0 +1,1 @@
+import{H as i}from"./q-B4ap3XyB.js";import{z as o,c as r,i as l}from"./q-DcufG71d.js";const s=e=>o(i,{role:"region",...e,children:o(l,null,3,"WQ_0"),[r]:{role:r}},0,"WQ_1");export{s as s_cawWHXAU5ZM};
