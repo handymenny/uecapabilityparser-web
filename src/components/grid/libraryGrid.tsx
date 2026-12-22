@@ -127,18 +127,14 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
             inverted={true}
           />
         )}
-        {filteredData.value
-          .slice(0, count.value)
-          ?.map((item) => (
-            <Cell
-              key={item.id}
-              multilineLabel={item.description}
-              label={new Date(item.timestamp)
-                .toLocaleString()
-                .replace(', ', ' ')}
-              url={getUrl(item)}
-            />
-          ))}
+        {filteredData.value.slice(0, count.value)?.map((item) => (
+          <Cell
+            key={item.id}
+            multilineLabel={item.description}
+            label={new Date(item.timestamp).toLocaleString().replace(', ', ' ')}
+            url={getUrl(item)}
+          />
+        ))}
       </div>
     </div>
   );
