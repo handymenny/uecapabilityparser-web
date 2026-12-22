@@ -5,19 +5,46 @@ updates:
     schedule:
       interval: 'weekly'
     open-pull-requests-limit: 20
+    # A dependency joins the first group that matches it
     groups:
       qwik:
         patterns:
-          - '@builder.io*'
+          - '@builder.io/*'
+          - 'eslint-plugin-qwik'
       lint:
         patterns:
           - '*eslint*'
+          - 'globals'
           - 'prettier'
+          - 'prettier-plugin-*'
       css:
         patterns:
-          - '*css*'
           - 'autoprefixer'
+          - 'postcss'
+          - 'tailwindcss'
+      # Everything else: one PR for minor and patch, majors stay separate
+      minor-and-patch:
+        patterns:
+          - '*'
+        update-types:
+          - 'minor'
+          - 'patch'
+    ignore:
+      # Qwik 1.x requires vite < 8
+      - dependency-name: 'vite'
+        update-types: ['version-update:semver-major']
+      # typescript-eslint requires typescript < 6.1
+      - dependency-name: 'typescript'
+        update-types:
+          ['version-update:semver-major', 'version-update:semver-minor']
+      # Keep in line with the supported Node.js version
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:
       interval: 'weekly'
+    groups:
+      actions:
+        patterns:
+          - '*'
