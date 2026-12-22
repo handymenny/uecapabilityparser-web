@@ -132,6 +132,7 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
             key={item.id}
             multilineLabel={item.description}
             label={new Date(item.timestamp).toLocaleString().replace(', ', ' ')}
+            logTypes={item.logTypes}
             url={getUrl(item)}
           />
         ))}
