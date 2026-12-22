@@ -103,7 +103,7 @@ export default component$(() => {
         }
       >
         <Title text="Parser" addClasses="mb-4" />
-        <div class="my-[-1rem] flex flex-1 flex-col">
+        <div class="-my-4 flex flex-1 flex-col">
           <form
             class={'m-auto w-full max-w-2xl'}
             autocomplete="off"

@@ -39,8 +39,8 @@ export default component$(
         <div class={'my-2'}>
           <span class="block text-center text-base sm:inline">Combos/Page</span>
           <SelectInput
-            class="!inline-flex !flex-row-reverse py-1 align-middle sm:ml-4 sm:py-0"
-            selectClass={'!border-black'}
+            class="inline-flex! flex-row-reverse! py-1 align-middle sm:ml-4 sm:py-0"
+            selectClass={'border-black!'}
             labelClass={'hidden'}
             label={'Combos/Page'}
             options={options}
@@ -65,11 +65,11 @@ export default component$(
             }}
             customArrowTexts={{ previous: '', next: '' }}
             class="p-1 sm:inline"
-            defaultClass="align-middle mx-[-1px] box-content min-w-6 min-h-7 border-2 border-solid border-black bg-white p-1 text-black outline-none hover:font-bold focus:ring-2 focus:ring-inset focus:ring-gray-400 active:font-bold active:ring-0"
-            selectedClass="!bg-black text-white hover:!font-normal"
+            defaultClass="align-middle -mx-px box-content min-w-6 min-h-7 border-2 border-solid border-black bg-white p-1 text-black outline-hidden hover:font-bold focus:ring-2 focus:ring-inset focus:ring-gray-400 active:font-bold active:ring-0"
+            selectedClass="bg-black! text-white hover:font-normal!"
             dividerClass="hidden"
-            prevButtonClass="align-middle p-1 ml-[2.5px] min-w-6 min-h-7 box-content outline-none focus:ring-2 focus:ring-offset-[-0.15px] focus:ring-gray-400 active:ring-0"
-            nextButtonClass="align-middle p-1 mr-[2.5px] min-w-6 min-h-7 box-content outline-none focus:ring-2 focus:ring-offset-[-0.15px] focus:ring-gray-400 active:ring-0"
+            prevButtonClass="align-middle p-1 ml-[2.5px] min-w-6 min-h-7 box-content outline-hidden focus:ring-2 focus:ring-offset-[-0.15px] focus:ring-gray-400 active:ring-0"
+            nextButtonClass="align-middle p-1 mr-[2.5px] min-w-6 min-h-7 box-content outline-hidden focus:ring-2 focus:ring-offset-[-0.15px] focus:ring-gray-400 active:ring-0"
           >
             <ChevronLeftIcon
               q:slot="prefix"

@@ -53,7 +53,7 @@ export default component$(() => {
         </Link>
         {version.value !== undefined && (
           <a
-            class="ml-0.5 align-[super] text-sm text-gray-300 hover:underline active:underline"
+            class="ml-0.5 align-super text-sm text-gray-300 hover:underline active:underline"
             target="_blank"
             href={getUrlFromVersion(version.value)}
           >

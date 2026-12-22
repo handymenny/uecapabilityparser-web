@@ -1,10 +1,20 @@
-@import url('styles/custom.css');
-@import url('styles/colored-bands.css');
+/* Keep Qwik UI styles below Tailwind utilities, so classes can override them */
+@layer qwik-ui, theme, base, components, utilities;
+
+@import url('styles/custom.css') layer(base);
+@import url('styles/colored-bands.css') layer(base);
 
 /**
  * Tailwind CSS imports
  * View the full documentation at https://tailwindcss.com
  */
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/* Tailwind CSS v4 uses the default cursor on buttons */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled),
+  ::file-selector-button {
+    cursor: pointer;
+  }
+}

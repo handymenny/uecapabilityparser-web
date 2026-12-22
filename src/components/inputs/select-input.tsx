@@ -48,7 +48,7 @@ export default component$((props: Props) => {
           onInput$ && onInput$(currentTarget.value);
         }}
         class={
-          'appearance-none border-2 border-solid border-gray-500 bg-white p-2 px-2.5 pr-[40px] focus:outline-none focus:ring focus:ring-gray-400 disabled:border-gray-500 disabled:bg-gray-300' +
+          'appearance-none border-2 border-solid border-gray-500 bg-white p-2 px-2.5 pr-[40px] focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:border-gray-500 disabled:bg-gray-300' +
           (props.selectClass ? ` ${props.selectClass}` : '')
         }
         name={name}
@@ -68,7 +68,7 @@ export default component$((props: Props) => {
         size={28}
         strokeWidth={1.3}
         color={disabled ? 'rgb(106, 112, 129)' : undefined}
-        class="pointer-events-none absolute bottom-[0.4em] right-[0.5em]"
+        class="pointer-events-none absolute right-[0.5em] bottom-[0.4em]"
       />
     </div>
   );
