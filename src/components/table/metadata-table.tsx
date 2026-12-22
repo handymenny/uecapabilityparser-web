@@ -79,7 +79,7 @@ export default component$(({ cap, title }: Props) => {
     <details open={true}>
       <summary class="mt-10 text-xl font-bold">{title}</summary>
       <table class="w-full table-auto border-collapse border border-gray-500 text-left">
-        <tbody class="whitespace-pre align-text-top">
+        <tbody class="align-text-top whitespace-pre">
           {data.map(
             (value, index) =>
               value != undefined &&

@@ -22,13 +22,13 @@ export default component$((props: Props) => {
   if (fuzzy) initializeFuzzySearcher(fuzzy.id, fuzzy.keys, fuzzy.data);
 
   return (
-    <div class="flex-basis-0 relative my-2 flex flex-grow flex-col">
+    <div class="flex-basis-0 relative my-2 flex grow flex-col">
       <label for={id} aria-label={label} class={`${hiddenCssClass}`}></label>
       <input
         type="text"
         id={id}
         placeholder={placeholder}
-        class={`h-full w-full appearance-none border-2 border-solid border-black bg-white p-2 pl-[40px] text-lg placeholder:text-gray-400 focus:outline-none focus:ring focus:ring-gray-400 disabled:bg-gray-300 disabled:opacity-70 ${hiddenCssClass}`}
+        class={`h-full w-full appearance-none border-2 border-solid border-black bg-white p-2 pl-[40px] text-lg placeholder:text-gray-400 focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:bg-gray-300 disabled:opacity-70 ${hiddenCssClass}`}
         name={name}
         disabled={disabled}
         onKeyUp$={(_, currentTarget) => {

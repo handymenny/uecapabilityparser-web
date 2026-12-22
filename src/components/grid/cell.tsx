@@ -69,14 +69,14 @@ export default component$((props: Props) => {
   return (
     <Link
       class={
-        'multiellipsis my-2 flex h-[150px] w-full overflow-hidden p-2 text-center text-lg focus:outline-none focus:ring focus:ring-gray-400' +
+        'multiellipsis my-2 flex h-[150px] w-full overflow-hidden p-2 text-center text-lg focus:ring-3 focus:ring-gray-400 focus:outline-hidden' +
         invertedClass
       }
       ref={outputRef}
       href={url}
       prefetch={false}
     >
-      <div class={'m-auto break-words'}>
+      <div class={'m-auto wrap-anywhere'}>
         <span>{multilineLabel}</span>
         {multilineLabel && label && <br />}
         <span>{label}</span>

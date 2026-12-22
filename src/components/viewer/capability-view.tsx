@@ -109,12 +109,12 @@ export default component$(({ capabilities, inputs }: Props) => {
           ))}
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
-          <div class="w-full text-sm sm:w-fit sm:min-w-[32rem] sm:max-w-full md:min-w-[36rem]">
+          <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
             <MetadataTable cap={capabilities ?? undefined} title="Metadata" />
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
-          <div class="w-full text-sm sm:w-fit sm:min-w-[32rem] sm:max-w-full md:min-w-[36rem]">
+          <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
             <Ratcapabilities
               cap={capabilities ?? undefined}
               title="Generic Capabilities"
@@ -122,7 +122,7 @@ export default component$(({ capabilities, inputs }: Props) => {
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
-          <div class="w-full text-sm sm:w-fit sm:min-w-[32rem] sm:max-w-full md:min-w-[36rem]">
+          <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
             <Filters
               filters={capabilities?.ueCapFilters ?? undefined}
               title="Filters"
@@ -130,17 +130,17 @@ export default component$(({ capabilities, inputs }: Props) => {
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
-          <div class="w-full text-sm sm:w-fit sm:min-w-[32rem] sm:max-w-full md:min-w-[36rem]">
+          <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
             <LteBands bands={capabilities?.lteBands} title="LTE Bands" />
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
-          <div class="w-full text-sm sm:w-fit sm:min-w-[32rem] sm:max-w-full md:min-w-[36rem]">
+          <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
             <NrBands bands={capabilities?.nrBands} title="NR Bands" />
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
-          <div class="w-full text-sm sm:w-fit sm:min-w-[32rem] sm:max-w-full md:min-w-[36rem]">
+          <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
             <Lteca
               combos={capabilities?.lteca}
               coloredBands={true}
@@ -149,17 +149,17 @@ export default component$(({ capabilities, inputs }: Props) => {
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
-          <div class="w-full text-sm sm:w-fit sm:min-w-[32rem] sm:max-w-full md:min-w-[36rem]">
+          <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
             <Endc combos={capabilities?.endc} title="EN-DC Combos" />
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
-          <div class="w-full text-sm sm:w-fit sm:min-w-[32rem] sm:max-w-full md:min-w-[36rem]">
+          <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
             <Nrca combos={capabilities?.nrca} title="NR CA Combos" />
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
-          <div class="w-full text-sm sm:w-fit sm:min-w-[32rem] sm:max-w-full md:min-w-[36rem]">
+          <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
             <Nrdc combos={capabilities?.nrdc} title="NR DC Combos" />
           </div>
         </div>

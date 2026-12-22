@@ -3,10 +3,6 @@
   scroll-behavior: smooth;
 }
 
-.break-words {
-  word-break: break-word;
-}
-
 .colored-button button {
   background: #ee8700 !important;
 }

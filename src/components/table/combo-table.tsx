@@ -124,7 +124,7 @@ export default component$((props: Props) => {
               (header, columnIndex) =>
                 !emptyColumns[columnIndex] && (
                   <th
-                    class="min-w-[5rem] border-collapse border border-gray-500 p-1.5 align-bottom"
+                    class="min-w-20 border-collapse border border-gray-500 p-1.5 align-bottom"
                     key={columnIndex}
                   >
                     {header}
@@ -136,7 +136,7 @@ export default component$((props: Props) => {
                             .toUpperCase()
                             .trim();
                         }}
-                        class="float-bottom mt-1 w-full appearance-none border border-solid border-gray-500 bg-white font-normal placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-400"
+                        class="float-bottom mt-1 w-full appearance-none border border-solid border-gray-500 bg-white font-normal placeholder:text-gray-400 focus:ring-2 focus:ring-gray-400 focus:outline-hidden"
                       />
                     )}
                   </th>
@@ -144,7 +144,7 @@ export default component$((props: Props) => {
             )}
           </tr>
         </thead>
-        <tbody class="whitespace-pre align-text-top">
+        <tbody class="align-text-top whitespace-pre">
           {validIds.value
             .slice(range.value.start, range.value.end)
             .map((rowIndex) => (
