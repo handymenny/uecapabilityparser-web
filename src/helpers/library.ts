@@ -1,0 +1,40 @@
+import type {
+  IndexLine,
+  LibraryIndex,
+  LogType,
+  MultiIndexLine,
+} from '~/@types/uecapabilityparser';
+
+export type LibraryItem = (IndexLine | MultiIndexLine) & {
+  logTypes: LogType[];
+};
+
+/** Items to show, newest first. Items that are part of a multi item are hidden. */
+export function getLibraryItems(library: LibraryIndex): LibraryItem[] {
+  const itemsById = new Map(library.items.map((item) => [item.id, item]));
+  const multiItemsToShow: LibraryItem[] = [];
+  const hiddenIds = new Set<string>();
+
+  library.multiItems?.forEach((multiItem) => {
+    const items = multiItem.indexLineIds.flatMap(
+      (id) => itemsById.get(id) ?? [],
+    );
+    if (items.length == 0) return;
+
+    items.forEach(({ id }) => hiddenIds.add(id));
+    multiItemsToShow.push({ ...multiItem, logTypes: getLogTypes(items) });
+  });
+
+  const itemsToShow = library.items
+    .filter(({ id }) => !hiddenIds.has(id))
+    .map((item) => ({ ...item, logTypes: getLogTypes([item]) }));
+
+  return [...itemsToShow, ...multiItemsToShow].sort(
+    (a, b) => b.timestamp - a.timestamp,
+  );
+}
+
+/** Distinct log types, empty if the server doesn't return them */
+function getLogTypes(items: IndexLine[]): LogType[] {
+  return [...new Set(items.flatMap(({ logType }) => logType || []))];
+}

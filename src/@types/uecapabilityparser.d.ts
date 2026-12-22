@@ -393,8 +393,8 @@ export interface IndexLine {
   description?: string;
   inputs?: string[];
   compressed?: boolean;
-  defaultNR?: boolean;
   parserVersion: string;
+  logType?: LogType;
   metadata?: { [key: string]: string } | null;
 }
 

@@ -8,17 +8,20 @@ import {
 } from '@builder.io/qwik';
 import { type IconProps } from 'qwik-feather-icons';
 import { Link } from '@builder.io/qwik-city';
+import type { LogType } from '~/@types/uecapabilityparser';
+import { logTypeToString } from '~/helpers/metadata';
 
 interface Props {
   label?: string;
   multilineLabel?: string;
+  logTypes?: LogType[];
   url?: string;
   Icon?: Component<IconProps>;
   inverted?: boolean;
 }
 
 export default component$((props: Props) => {
-  const { label, multilineLabel, url, Icon, inverted } = props;
+  const { label, multilineLabel, logTypes = [], url, Icon, inverted } = props;
   const invertedClass = inverted
     ? ' border-2 border-solid border-black bg-white text-black'
     : ' bg-black text-white';
@@ -29,8 +32,9 @@ export default component$((props: Props) => {
   const truncateIfNeeded = $((reset: boolean) => {
     if (outputRef.value) {
       const el = outputRef.value;
-      const span = el.querySelector('span') as HTMLSpanElement;
-      if (span == null) return;
+      const span = el.querySelector('span');
+      const content = span?.parentElement;
+      if (span == null || content == null) return;
 
       if (reset && span.textContent !== multilineLabel) {
         span.textContent = multilineLabel ?? null;
@@ -45,7 +49,8 @@ export default component$((props: Props) => {
 
       // cap the text length to maxTextLen
       let textLen = Math.min(span.textContent.length, maxTextLen);
-      while (span.offsetHeight + 50 > clientHeight && textLen > 3) {
+      // 16 is the vertical padding of the cell
+      while (content.offsetHeight + 16 > clientHeight && textLen > 3) {
         // Reduce the text length by 5% of the current length or 3, whichever is greater
         textLen -= Math.max(3, Math.floor(textLen / 20));
         const truncStr: string = span.textContent.slice(0, textLen);
@@ -80,6 +85,12 @@ export default component$((props: Props) => {
         <span>{multilineLabel}</span>
         {multilineLabel && label && <br />}
         <span>{label}</span>
+        {logTypes.length > 0 && (
+          <div class="text-sm text-gray-400">
+            {logTypeToString(logTypes[0])}
+            {logTypes.length > 1 && ` +${logTypes.length - 1}`}
+          </div>
+        )}
         {Icon !== undefined && <Icon class={'m-auto'} />}
       </div>
     </Link>

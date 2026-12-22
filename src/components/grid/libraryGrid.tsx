@@ -8,26 +8,26 @@ import {
 } from '@builder.io/qwik';
 import Cell from '~/components/grid/cell';
 import { PlusCircleIcon } from 'qwik-feather-icons';
-import type { IndexLine, MultiIndexLine } from '~/@types/uecapabilityparser';
 import Search from '../search/search';
+import type { LibraryItem } from '~/helpers/library';
 import { searchFuzzyLibrary } from '~/helpers/search';
 import { sleep } from '~/helpers/sleep';
 import ButtonLink from '../inputs/button-link';
 
 interface Props {
-  data: (IndexLine | MultiIndexLine)[];
+  data: LibraryItem[];
   searchId: string;
   advancedSearchMode?: boolean;
 }
 
 export default component$(({ data, searchId, advancedSearchMode }: Props) => {
-  const getUrl = (item: MultiIndexLine | IndexLine) => {
-    const multi = (item as MultiIndexLine).indexLineIds != null;
+  const getUrl = (item: LibraryItem) => {
+    const multi = 'indexLineIds' in item;
     const path = multi ? '/view/multi/' : '/view/';
     return `${path}?id=${item.id}`;
   };
 
-  const filteredData = useSignal<(IndexLine | MultiIndexLine)[]>(data);
+  const filteredData = useSignal<LibraryItem[]>(data);
   const total = data.length;
   const count = useSignal<number>(Math.min(total, 60));
   const scrollData = useSignal<{
@@ -132,6 +132,7 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
             key={item.id}
             multilineLabel={item.description}
             label={new Date(item.timestamp).toLocaleString().replace(', ', ' ')}
+            logTypes={item.logTypes}
             url={getUrl(item)}
           />
         ))}
