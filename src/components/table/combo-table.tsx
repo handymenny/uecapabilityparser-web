@@ -17,9 +17,16 @@ import {
 import type { BandwidthCriterion } from '~/helpers/bandwidth-filter';
 import type { SearchComponent } from '~/helpers/combo-search';
 import type { LowBand4RxMode } from '~/helpers/low-band-4rx';
+import {
+  type TableHeader,
+  type TableSort,
+  getSortKey,
+  nextSort,
+  sortRows,
+} from '~/helpers/table-sort';
 interface Props {
   title?: string;
-  headers: string[];
+  headers: TableHeader[];
   data: string[][];
   hideEmpty: boolean;
   noSpoiler?: boolean;
@@ -76,6 +83,20 @@ export default component$((props: Props) => {
     });
     return validIds.filter((it) => it !== undefined) as number[];
   });
+
+  const sort = useSignal<TableSort | null>(null);
+  // Apart from the sorting, to not parse the cells again when filtering
+  const sortKeys = useComputed$(() => {
+    const column = sort.value?.column;
+    if (column === undefined) return [];
+    const mode = props.headers[column].sort;
+    return props.data[column].map((cell) => getSortKey(cell, mode));
+  });
+  const sortedIds = useComputed$(() =>
+    sort.value === null
+      ? validIds.value
+      : sortRows(validIds.value, sortKeys.value, sort.value.descending),
+  );
 
   const totalCombos = useComputed$(() => validIds.value.length);
   const combosPerPage = useSignal<number>(50);
@@ -177,8 +198,38 @@ export default component$((props: Props) => {
                   <th
                     class="min-w-20 border-collapse border border-gray-500 p-1.5 align-bottom"
                     key={columnIndex}
+                    aria-sort={
+                      sort.value?.column !== columnIndex
+                        ? undefined
+                        : sort.value.descending
+                          ? 'descending'
+                          : 'ascending'
+                    }
                   >
-                    {header}
+                    <button
+                      type="button"
+                      class="flex w-full cursor-pointer items-end justify-between gap-x-1 text-left focus:ring-2 focus:ring-gray-400 focus:outline-hidden"
+                      onClick$={() => {
+                        sort.value = nextSort(sort.value, columnIndex);
+                        selectedPage.value = 1;
+                      }}
+                    >
+                      {header.title}
+                      <span
+                        aria-hidden="true"
+                        class={
+                          sort.value?.column === columnIndex
+                            ? undefined
+                            : 'text-gray-400'
+                        }
+                      >
+                        {sort.value?.column !== columnIndex
+                          ? '↕'
+                          : sort.value.descending
+                            ? '↓'
+                            : '↑'}
+                      </span>
+                    </button>
                     {!noSearch && (
                       <input
                         key={clearCount.value}
@@ -197,7 +248,7 @@ export default component$((props: Props) => {
           </tr>
         </thead>
         <tbody class="align-text-top whitespace-pre">
-          {validIds.value
+          {sortedIds.value
             .slice(range.value.start, range.value.end)
             .map((rowIndex) => (
               <tr key={rowIndex}>

@@ -1,6 +1,7 @@
 import { component$ } from '@builder.io/qwik';
 import type { BandFilterNr } from '~/@types/uecapabilityparser';
 import ComboTable from './combo-table';
+import type { TableHeader } from '~/helpers/table-sort';
 
 interface Props {
   nrBands: BandFilterNr[];
@@ -15,7 +16,13 @@ export default component$(({ nrBands }: Props) => {
     return <>{nrBands.map((x) => x.band).join(', ')}</>;
   }
 
-  const headers = ['Band', 'BW DL (MHz)', 'BW UL (MHz)', 'CCs DL', 'CCs UL'];
+  const headers: TableHeader[] = [
+    { title: 'Band' },
+    { title: 'BW DL (MHz)' },
+    { title: 'BW UL (MHz)' },
+    { title: 'CCs DL' },
+    { title: 'CCs UL' },
+  ];
 
   const data: string[][] = [];
   for (let i = 0; i < headers.length; i++) {

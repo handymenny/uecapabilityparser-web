@@ -1,6 +1,7 @@
 import { component$ } from '@builder.io/qwik';
 import type { BandFilterLte } from '~/@types/uecapabilityparser';
 import ComboTable from './combo-table';
+import type { TableHeader } from '~/helpers/table-sort';
 
 interface Props {
   lteBands: BandFilterLte[];
@@ -15,7 +16,11 @@ export default component$(({ lteBands }: Props) => {
     return <>{lteBands.map((x) => x.band).join(', ')}</>;
   }
 
-  const headers = ['Band', 'Class DL', 'Class UL'];
+  const headers: TableHeader[] = [
+    { title: 'Band' },
+    { title: 'Class DL' },
+    { title: 'Class UL' },
+  ];
 
   const data: string[][] = [];
   for (let i = 0; i < headers.length; i++) {
