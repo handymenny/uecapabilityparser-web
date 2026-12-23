@@ -22,31 +22,31 @@ export interface Capabilities {
 }
 
 export enum LogType {
-  INVALID = '',
-  H = 'H',
-  W = 'W',
-  N = 'N',
-  C = 'C',
-  CNR = 'CNR',
-  E = 'E',
-  Q = 'Q',
-  QLTE = 'QLTE',
-  QNR = 'QNR',
-  M = 'M',
-  MNR = 'MNR',
-  O = 'O',
-  QC = 'QC',
-  T = 'T',
-  A = 'A',
-  RF = 'RF',
-  SHLTE = 'SHLTE',
-  SHNR = 'SHNR',
-  P = 'P',
-  NSG = 'NSG',
-  DLF = 'DLF',
-  QMDL = 'QMDL',
-  HDF = 'HDF',
-  SDM = 'SDM',
+  INVALID = "",
+  H = "H",
+  W = "W",
+  N = "N",
+  C = "C",
+  CNR = "CNR",
+  E = "E",
+  Q = "Q",
+  QLTE = "QLTE",
+  QNR = "QNR",
+  M = "M",
+  MNR = "MNR",
+  O = "O",
+  QC = "QC",
+  T = "T",
+  A = "A",
+  RF = "RF",
+  SHLTE = "SHLTE",
+  SHNR = "SHNR",
+  P = "P",
+  NSG = "NSG",
+  DLF = "DLF",
+  QMDL = "QMDL",
+  HDF = "HDF",
+  SDM = "SDM",
 }
 
 export interface ComboLte {
@@ -90,7 +90,7 @@ export interface ComboEnDc {
 export interface ComboNr {
   components: ComponentNr[];
   bcs?: BCS;
-  uplinkTxSwitch?: UplinkTxSwitchConfig[];
+  ulTxSwitchConfigs?: UplinkTxSwitchConfig[];
 }
 
 export interface ComboNrDc {
@@ -105,10 +105,10 @@ export type IUeCapabilityFilter =
 
 export namespace IUeCapabilityFilter {
   export enum Type {
-    UeCapabilityFilterLte = 'UeCapabilityFilterLte',
-    UeCapabilityFilterNr = 'UeCapabilityFilterNr',
+    UeCapabilityFilterLte = "UeCapabilityFilterLte",
+    UeCapabilityFilterNr = "UeCapabilityFilterNr",
   }
-
+  
   export interface UeCapabilityFilterLte {
     type: IUeCapabilityFilter.Type.UeCapabilityFilterLte;
     rat: Rat;
@@ -125,7 +125,7 @@ export namespace IUeCapabilityFilter {
     uplinkTxSwitchRequest?: boolean;
     segAllowed?: boolean;
   }
-
+  
   export interface UeCapabilityFilterNr {
     type: IUeCapabilityFilter.Type.UeCapabilityFilterNr;
     rat: Rat;
@@ -146,17 +146,17 @@ export type IRatCapabilities =
 
 export namespace IRatCapabilities {
   export enum Type {
-    RatCapabilitiesLte = 'RatCapabilitiesLte',
-    RatCapabilitiesNr = 'RatCapabilitiesNr',
+    RatCapabilitiesLte = "RatCapabilitiesLte",
+    RatCapabilitiesNr = "RatCapabilitiesNr",
   }
-
+  
   export interface RatCapabilitiesLte {
     type: IRatCapabilities.Type.RatCapabilitiesLte;
     release?: number | null;
     ueCapSegmentationSupported?: boolean | null;
     rat: Rat;
   }
-
+  
   export interface RatCapabilitiesNr {
     type: IRatCapabilities.Type.RatCapabilitiesNr;
     release?: number | null;
@@ -166,53 +166,60 @@ export namespace IRatCapabilities {
   }
 }
 
-export type BCS = BCS.all | BCS.empty | BCS.multi | BCS.single;
+export type BCS =
+  | BCS.all
+  | BCS.empty
+  | BCS.multi
+  | BCS.single;
 
 export namespace BCS {
   export enum Type {
-    all = 'all',
-    empty = 'empty',
-    multi = 'multi',
-    single = 'single',
+    all = "all",
+    empty = "empty",
+    multi = "multi",
+    single = "single",
   }
-
+  
   export interface all {
     type: BCS.Type.all;
   }
-
+  
   export interface empty {
     type: BCS.Type.empty;
   }
-
+  
   export interface multi {
     type: BCS.Type.multi;
     value: number[];
   }
-
+  
   export interface single {
     type: BCS.Type.single;
     value: number;
   }
 }
 
-export type Mimo = Mimo.empty | Mimo.mixed | Mimo.single;
+export type Mimo =
+  | Mimo.empty
+  | Mimo.mixed
+  | Mimo.single;
 
 export namespace Mimo {
   export enum Type {
-    empty = 'empty',
-    mixed = 'mixed',
-    single = 'single',
+    empty = "empty",
+    mixed = "mixed",
+    single = "single",
   }
-
+  
   export interface empty {
     type: Mimo.Type.empty;
   }
-
+  
   export interface mixed {
     type: Mimo.Type.mixed;
     value: number[];
   }
-
+  
   export interface single {
     type: Mimo.Type.single;
     value: number;
@@ -226,20 +233,20 @@ export type Modulation =
 
 export namespace Modulation {
   export enum Type {
-    empty = 'empty',
-    mixed = 'mixed',
-    single = 'single',
+    empty = "empty",
+    mixed = "mixed",
+    single = "single",
   }
-
+  
   export interface empty {
     type: Modulation.Type.empty;
   }
-
+  
   export interface mixed {
     type: Modulation.Type.mixed;
     value: ModulationOrder[];
   }
-
+  
   export interface single {
     type: Modulation.Type.single;
     value: ModulationOrder;
@@ -247,31 +254,31 @@ export namespace Modulation {
 }
 
 export enum PowerClass {
-  none = 'none',
-  pc1 = 'pc1',
-  pc1dot5 = 'pc1dot5',
-  pc2 = 'pc2',
-  pc3 = 'pc3',
-  pc4 = 'pc4',
-  pc5 = 'pc5',
-  pc6 = 'pc6',
-  pc7 = 'pc7',
+  none = "none",
+  pc1 = "pc1",
+  pc1dot5 = "pc1dot5",
+  pc2 = "pc2",
+  pc3 = "pc3",
+  pc4 = "pc4",
+  pc5 = "pc5",
+  pc6 = "pc6",
+  pc7 = "pc7",
 }
 
 export enum Rat {
-  EUTRA = 'EUTRA',
-  UTRA = 'UTRA',
-  GERAN_CS = 'GERAN_CS',
-  GERAN_PS = 'GERAN_PS',
-  CDMA2000_1XRTT = 'CDMA2000_1XRTT',
-  NR = 'NR',
-  EUTRA_NR = 'EUTRA_NR',
-  SPARE1 = 'SPARE1',
+  EUTRA = "EUTRA",
+  UTRA = "UTRA",
+  GERAN_CS = "GERAN_CS",
+  GERAN_PS = "GERAN_PS",
+  CDMA2000_1XRTT = "CDMA2000_1XRTT",
+  NR = "NR",
+  EUTRA_NR = "EUTRA_NR",
+  SPARE1 = "SPARE1",
 }
 
 export enum UeType {
-  eMBB = 'eMBB',
-  RedCap_R17 = 'RedCap_R17',
+  eMBB = "eMBB",
+  RedCap_R17 = "RedCap_R17",
 }
 
 export interface ComponentLte {
@@ -285,11 +292,11 @@ export interface ComponentLte {
 }
 
 export enum ModulationOrder {
-  none = 'none',
-  qam16 = 'qam16',
-  qam64 = 'qam64',
-  qam256 = 'qam256',
-  qam1024 = 'qam1024',
+  none = "none",
+  qam16 = "qam16",
+  qam64 = "qam64",
+  qam256 = "qam256",
+  qam1024 = "qam1024",
 }
 
 export interface BwsNr {
@@ -314,7 +321,8 @@ export interface ComponentNr {
 }
 
 export interface UplinkTxSwitchConfig {
-  type: UplinkTxSwitchType;
+  release: number;
+  modes: UplinkTxSwitchMode[];
   option: UplinkTxSwitchOption;
 }
 
@@ -342,44 +350,42 @@ export type Bandwidth =
 
 export namespace Bandwidth {
   export enum Type {
-    empty = 'empty',
-    invalid = 'invalid',
-    mixed = 'mixed',
-    single = 'single',
+    empty = "empty",
+    invalid = "invalid",
+    mixed = "mixed",
+    single = "single",
   }
-
+  
   export interface empty {
     type: Bandwidth.Type.empty;
   }
-
+  
   export interface invalid {
     type: Bandwidth.Type.invalid;
   }
-
+  
   export interface mixed {
     type: Bandwidth.Type.mixed;
     value: number[];
   }
-
+  
   export interface single {
     type: Bandwidth.Type.single;
     value: number;
   }
 }
 
-export enum UplinkTxSwitchType {
-  R16 = 'R16',
-  R17_1T2T = 'R17_1T2T',
-  R17_2T2T = 'R17_2T2T',
-  R18_1T = 'R18_1T',
-  R18_2T = 'R18_2T',
+export enum UplinkTxSwitchOption {
+  NONE = "NONE",
+  SWITCHED_UL = "SWITCHED_UL",
+  DUAL_UL = "DUAL_UL",
+  BOTH = "BOTH",
 }
 
-export enum UplinkTxSwitchOption {
-  NONE = 'NONE',
-  SWITCHED_UL = 'SWITCHED_UL',
-  DUAL_UL = 'DUAL_UL',
-  BOTH = 'BOTH',
+export enum UplinkTxSwitchMode {
+  MODE_1T1T = "MODE_1T1T",
+  MODE_1T2T = "MODE_1T2T",
+  MODE_2T2T = "MODE_2T2T",
 }
 
 export interface LibraryIndex {
@@ -426,11 +432,11 @@ export interface SearchableField {
 }
 
 export enum FieldType {
-  number = 'number',
-  string = 'string',
-  strings = 'strings',
-  bandDetails = 'bandDetails',
-  combos = 'combos',
+  number = "number",
+  string = "string",
+  strings = "strings",
+  bandDetails = "bandDetails",
+  combos = "combos",
 }
 
 export type RequestCsv =
@@ -441,28 +447,28 @@ export type RequestCsv =
 
 export namespace RequestCsv {
   export enum Type {
-    endc = 'endc',
-    lteca = 'lteca',
-    nrca = 'nrca',
-    nrdc = 'nrdc',
+    endc = "endc",
+    lteca = "lteca",
+    nrca = "nrca",
+    nrdc = "nrdc",
   }
-
+  
   export interface endc {
     type: RequestCsv.Type.endc;
     input: ComboEnDc[];
   }
-
+  
   export interface lteca {
     type: RequestCsv.Type.lteca;
     input: ComboLte[];
     newCsvFormat?: boolean;
   }
-
+  
   export interface nrca {
     type: RequestCsv.Type.nrca;
     input: ComboNr[];
   }
-
+  
   export interface nrdc {
     type: RequestCsv.Type.nrdc;
     input: ComboNrDc[];
@@ -489,41 +495,41 @@ export type Criteria =
 
 export namespace Criteria {
   export enum Type {
-    bands = 'bands',
-    combos = 'combos',
-    number = 'number',
-    string = 'string',
-    strings = 'strings',
+    bands = "bands",
+    combos = "combos",
+    number = "number",
+    string = "string",
+    strings = "strings",
   }
-
+  
   export interface bands {
     type: Criteria.Type.bands;
     field: FieldBandsDetails;
     comparator: Comparator;
     value?: IBandDetailsValue[] | null;
   }
-
+  
   export interface combos {
     type: Criteria.Type.combos;
     field: FieldCombos;
     comparator: Comparator;
     value?: IComboValue[] | null;
   }
-
+  
   export interface number {
     type: Criteria.Type.number;
     field: FieldNumber;
     comparator: Comparator;
     value: number;
   }
-
+  
   export interface string {
     type: Criteria.Type.string;
     field: FieldString;
     comparator: Comparator;
     value?: string | null;
   }
-
+  
   export interface strings {
     type: Criteria.Type.strings;
     field: FieldStrings;
@@ -533,63 +539,65 @@ export namespace Criteria {
 }
 
 export enum FieldBandsDetails {
-  LTE_BANDS = 'LTE_BANDS',
-  NR_BANDS = 'NR_BANDS',
+  LTE_BANDS = "LTE_BANDS",
+  NR_BANDS = "NR_BANDS",
 }
 
 export enum Comparator {
-  EQUALS = 'EQUALS',
-  NOT_EQUALS = 'NOT_EQUALS',
-  GREATER = 'GREATER',
-  LESS = 'LESS',
-  CONTAINS = 'CONTAINS',
-  NOT_CONTAINS = 'NOT_CONTAINS',
-  IS_EMPTY = 'IS_EMPTY',
-  IS_NOT_EMPTY = 'IS_NOT_EMPTY',
-  HAS_ANY = 'HAS_ANY',
-  HAS_ALL = 'HAS_ALL',
-  HAS_NONE = 'HAS_NONE',
+  EQUALS = "EQUALS",
+  NOT_EQUALS = "NOT_EQUALS",
+  GREATER = "GREATER",
+  LESS = "LESS",
+  CONTAINS = "CONTAINS",
+  NOT_CONTAINS = "NOT_CONTAINS",
+  IS_EMPTY = "IS_EMPTY",
+  IS_NOT_EMPTY = "IS_NOT_EMPTY",
+  HAS_ANY = "HAS_ANY",
+  HAS_ALL = "HAS_ALL",
+  HAS_NONE = "HAS_NONE",
 }
 
 export enum FieldCombos {
-  LTE_COMBOS = 'LTE_COMBOS',
-  NR_COMBOS = 'NR_COMBOS',
-  ENDC_COMBOS = 'ENDC_COMBOS',
-  NRDC_COMBOS = 'NRDC_COMBOS',
+  LTE_COMBOS = "LTE_COMBOS",
+  NR_COMBOS = "NR_COMBOS",
+  ENDC_COMBOS = "ENDC_COMBOS",
+  NRDC_COMBOS = "NRDC_COMBOS",
 }
 
 export enum FieldNumber {
-  LTE_CATEGORY_DL = 'LTE_CATEGORY_DL',
-  LTE_CATEGORY_UL = 'LTE_CATEGORY_UL',
-  TIMESTAMP = 'TIMESTAMP',
+  LTE_CATEGORY_DL = "LTE_CATEGORY_DL",
+  LTE_CATEGORY_UL = "LTE_CATEGORY_UL",
+  TIMESTAMP = "TIMESTAMP",
 }
 
 export enum FieldString {
-  DESCRIPTION = 'DESCRIPTION',
-  LOG_TYPE = 'LOG_TYPE',
+  DESCRIPTION = "DESCRIPTION",
+  LOG_TYPE = "LOG_TYPE",
 }
 
 export enum FieldStrings {
-  NSA_BANDS = 'NSA_BANDS',
-  SA_BANDS = 'SA_BANDS',
-  LTE_ALT_TBS_IND = 'LTE_ALT_TBS_IND',
+  NSA_BANDS = "NSA_BANDS",
+  SA_BANDS = "SA_BANDS",
+  LTE_ALT_TBS_IND = "LTE_ALT_TBS_IND",
 }
 
-export type IBandDetailsValue = IBandDetailsValue.lte | IBandDetailsValue.nr;
+export type IBandDetailsValue =
+  | IBandDetailsValue.lte
+  | IBandDetailsValue.nr;
 
 export namespace IBandDetailsValue {
   export enum Type {
-    lte = 'lte',
-    nr = 'nr',
+    lte = "lte",
+    nr = "nr",
   }
-
+  
   export interface lte {
     type: IBandDetailsValue.Type.lte;
     band: number;
     minMimoDl?: number;
     minPowerClass?: PowerClass;
   }
-
+  
   export interface nr {
     type: IBandDetailsValue.Type.nr;
     band: number;
@@ -600,14 +608,16 @@ export namespace IBandDetailsValue {
   }
 }
 
-export type IComboValue = IComboValue.mrdc | IComboValue.simple;
+export type IComboValue =
+  | IComboValue.mrdc
+  | IComboValue.simple;
 
 export namespace IComboValue {
   export enum Type {
-    mrdc = 'mrdc',
-    simple = 'simple',
+    mrdc = "mrdc",
+    simple = "simple",
   }
-
+  
   export interface mrdc {
     type: IComboValue.Type.mrdc;
     dlMaster: IComponentValue[];
@@ -615,7 +625,7 @@ export namespace IComboValue {
     dlSecondary: IComponentValue[];
     ulSecondary: IComponentValue[];
   }
-
+  
   export interface simple {
     type: IComboValue.Type.simple;
     dl: IComponentValue[];
@@ -631,25 +641,25 @@ export type IComponentValue =
 
 export namespace IComponentValue {
   export enum Type {
-    lteDl = 'lteDl',
-    lteUl = 'lteUl',
-    nrDl = 'nrDl',
-    nrUl = 'nrUl',
+    lteDl = "lteDl",
+    lteUl = "lteUl",
+    nrDl = "nrDl",
+    nrUl = "nrUl",
   }
-
+  
   export interface lteDl {
     type: IComponentValue.Type.lteDl;
     band: number;
     minBwClass?: BwClass;
     minMimo?: number;
   }
-
+  
   export interface lteUl {
     type: IComponentValue.Type.lteUl;
     band: number;
     minBwClass?: BwClass;
   }
-
+  
   export interface nrDl {
     type: IComponentValue.Type.nrDl;
     band: number;
@@ -657,7 +667,7 @@ export namespace IComponentValue {
     minMimo?: number;
     minMaxBwPerCC?: number;
   }
-
+  
   export interface nrUl {
     type: IComponentValue.Type.nrUl;
     band: number;

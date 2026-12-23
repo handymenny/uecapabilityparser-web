@@ -664,7 +664,11 @@ export function ulTxSwitchToStr(
 
   for (let i = 0; i < length; i++) {
     const config = (ulTxSwitchConfigs as UplinkTxSwitchConfig[])[i];
-    const type = config.type.replace('_', ' ');
+    // MODE_1T1T, MODE_1T2T -> 1Tx-1Tx/2Tx
+    const modes = [5, 7]
+      .map((index) => config.modes.map((mode) => `${mode[index]}Tx`))
+      .map((tx) => [...new Set(tx)].join('/'))
+      .join('-');
 
     let option = '';
     switch (config.option) {
@@ -681,7 +685,7 @@ export function ulTxSwitchToStr(
         continue;
     }
 
-    const str = `${type}: ${option}`;
+    const str = `R${config.release} ${modes}: ${option}`;
     result.push(str);
   }
 

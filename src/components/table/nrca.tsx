@@ -45,7 +45,7 @@ export default component$((props: Props) => {
 
   // check if any has ulTxSwitch not null/empty
   const supportUplinkTxSwitch = combos.some(
-    ({ uplinkTxSwitch }) => (uplinkTxSwitch?.length ?? 0) > 0,
+    ({ ulTxSwitchConfigs }) => (ulTxSwitchConfigs?.length ?? 0) > 0,
   );
 
   const data: string[][] = [];
@@ -53,7 +53,7 @@ export default component$((props: Props) => {
     data.push([]);
   }
 
-  combos.forEach(({ components, bcs, uplinkTxSwitch }) => {
+  combos.forEach(({ components, bcs, ulTxSwitchConfigs }) => {
     let i = 0;
     data[i++].push(componentsDlToStr(components, true));
     data[i++].push(componentsMimoDlToStr(components, true));
@@ -65,7 +65,7 @@ export default component$((props: Props) => {
     data[i++].push(componentsModUlToStr(components, true));
     data[i++].push(componentsScsUlToStr(components));
     data[i++].push(componentsBwUlToStr(components));
-    data[i++].push(ulTxSwitchToStr(uplinkTxSwitch, supportUplinkTxSwitch));
+    data[i++].push(ulTxSwitchToStr(ulTxSwitchConfigs, supportUplinkTxSwitch));
     data[i++].push(bcsToStr(bcs));
   });
 
