@@ -15,6 +15,7 @@ import {
   matchesCriteria,
 } from '~/helpers/combo-filters';
 import type { BandwidthCriterion } from '~/helpers/bandwidth-filter';
+import type { SearchComponent } from '~/helpers/combo-search';
 import type { LowBand4RxMode } from '~/helpers/low-band-4rx';
 interface Props {
   title?: string;
@@ -43,6 +44,7 @@ export default component$((props: Props) => {
   const filters = useStore<string[]>(columnsIds.map(() => ''));
   const lowBand4Rx = useSignal<LowBand4RxMode>('off');
   const bandwidths = useSignal<BandwidthCriterion[]>([]);
+  const search = useSignal<SearchComponent[]>([]);
   const validIds = useComputed$(() => {
     const filterArray = filters;
     // Not the data of the first render, it changes with the log
@@ -50,6 +52,7 @@ export default component$((props: Props) => {
     const criteria: ComboCriteria = {
       lowBand4Rx: lowBand4Rx.value,
       bandwidths: bandwidths.value,
+      search: search.value,
     };
     const filtering = isFiltering(criteria);
     const validIds = [...data[0].keys()].map((rowId) => {
@@ -107,12 +110,14 @@ export default component$((props: Props) => {
     filters.fill('');
     lowBand4Rx.value = 'off';
     bandwidths.value = [];
+    search.value = [];
     clearCount.value++;
   });
   const filtersActive =
     isFiltering({
       lowBand4Rx: lowBand4Rx.value,
       bandwidths: bandwidths.value,
+      search: search.value,
     }) || filters.some((it) => it !== '');
 
   const table = (
@@ -125,6 +130,7 @@ export default component$((props: Props) => {
             combos={props.components}
             lowBand4Rx={lowBand4Rx}
             bandwidths={bandwidths}
+            search={search}
           />
         </div>
       )}

@@ -61,6 +61,8 @@ export default component$((props: Props) => {
       noSpoiler={noSpoiler}
       pagination={!noPagination && combos && combos.length > 25}
       noSearch={noSearch}
+      comboType="lteca"
+      components={combos.map((it) => ({ lte: it.components, nr: [] }))}
     />
   );
 });
