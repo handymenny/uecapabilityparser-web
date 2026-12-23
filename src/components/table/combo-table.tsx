@@ -14,6 +14,7 @@ import {
   isFiltering,
   matchesCriteria,
 } from '~/helpers/combo-filters';
+import type { BandwidthCriterion } from '~/helpers/bandwidth-filter';
 import type { LowBand4RxMode } from '~/helpers/low-band-4rx';
 interface Props {
   title?: string;
@@ -41,12 +42,14 @@ export default component$((props: Props) => {
   const columnsIds = [...data.keys()];
   const filters = useStore<string[]>(columnsIds.map(() => ''));
   const lowBand4Rx = useSignal<LowBand4RxMode>('off');
+  const bandwidths = useSignal<BandwidthCriterion[]>([]);
   const validIds = useComputed$(() => {
     const filterArray = filters;
     // Not the data of the first render, it changes with the log
     const data = props.data;
     const criteria: ComboCriteria = {
       lowBand4Rx: lowBand4Rx.value,
+      bandwidths: bandwidths.value,
     };
     const filtering = isFiltering(criteria);
     const validIds = [...data[0].keys()].map((rowId) => {
@@ -103,11 +106,13 @@ export default component$((props: Props) => {
   const clearFilters = $(() => {
     filters.fill('');
     lowBand4Rx.value = 'off';
+    bandwidths.value = [];
     clearCount.value++;
   });
   const filtersActive =
     isFiltering({
       lowBand4Rx: lowBand4Rx.value,
+      bandwidths: bandwidths.value,
     }) || filters.some((it) => it !== '');
 
   const table = (
@@ -119,6 +124,7 @@ export default component$((props: Props) => {
             type={props.comboType}
             combos={props.components}
             lowBand4Rx={lowBand4Rx}
+            bandwidths={bandwidths}
           />
         </div>
       )}

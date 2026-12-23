@@ -1,7 +1,8 @@
 import type { ComponentLte, ComponentNr } from '~/@types/uecapabilityparser';
+import { type BandwidthCriterion, matchesBandwidth } from './bandwidth-filter';
 import { type LowBand4RxMode, matchesLowBand4Rx } from './low-band-4rx';
 
-export type ComboType = 'endc' | 'nrca';
+export type ComboType = 'endc' | 'nrca' | 'nrdc';
 
 /** The components of a row of a combo table. */
 export interface ComboComponents {
@@ -11,15 +12,19 @@ export interface ComboComponents {
 
 export interface ComboCriteria {
   lowBand4Rx: LowBand4RxMode;
+  bandwidths: BandwidthCriterion[];
 }
 
 export function isFiltering(criteria: ComboCriteria) {
-  return criteria.lowBand4Rx !== 'off';
+  return criteria.lowBand4Rx !== 'off' || criteria.bandwidths.length > 0;
 }
 
 export function matchesCriteria(
   { lte, nr }: ComboComponents,
   criteria: ComboCriteria,
 ) {
-  return matchesLowBand4Rx([...lte, ...nr], criteria.lowBand4Rx);
+  return (
+    matchesLowBand4Rx([...lte, ...nr], criteria.lowBand4Rx) &&
+    matchesBandwidth(nr, criteria.bandwidths)
+  );
 }
