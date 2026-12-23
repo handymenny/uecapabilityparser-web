@@ -5,7 +5,7 @@ export function logTypeToString(type: string) {
     case 'W':
       return 'Wireshark UE Capability';
     case 'N':
-      return 'NSG UE Capability';
+      return 'NSG/Efira UE Capability';
     case 'C':
       return 'Carrier policy';
     case 'CNR':

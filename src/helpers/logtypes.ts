@@ -17,7 +17,7 @@ const LogTypeOptions: LogTypeOptions[] = [
   },
   {
     value: 'N',
-    label: 'UE Capability Info from Qtrun NSG/Airscreen',
+    label: 'UE Capability Info from NSG/Efira/Airscreen',
     type: 'text',
     multiInput: true,
   },
