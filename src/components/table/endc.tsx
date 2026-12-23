@@ -86,7 +86,11 @@ export default component$((props: Props) => {
       headers={headers}
       data={data}
       pagination={combos && combos.length > 25}
-      coloredBands={true}
+      comboType="endc"
+      components={combos.map((it) => ({
+        lte: it.componentsLte,
+        nr: it.componentsNr,
+      }))}
     />
   );
 });

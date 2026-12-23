@@ -244,7 +244,7 @@ function mimoToFeature(
   return result;
 }
 
-function bwClassCCs(band: number, bwClass: string, nr: boolean) {
+export function bwClassCCs(band: number, bwClass: string, nr: boolean) {
   let multiplier: number;
   if (!nr) {
     multiplier = lteBwClassCCs(bwClass);
@@ -722,4 +722,29 @@ export function ulTxSwitchToStr(
   }
 
   return result.join(', ');
+}
+
+/**
+ * Return the value of each carrier, empty if unknown. A single value is valid
+ * for all of them.
+ */
+export function perCarrier<T>(
+  feature: { type: string; value?: T | T[] } | undefined,
+  carriers = 1,
+): T[] {
+  const value = feature?.value;
+  if (value === undefined) {
+    return [];
+  }
+  return Array.isArray(value) ? value : new Array(carriers).fill(value);
+}
+
+/** Check that a different value satisfies each minimum, in any order. */
+export function meetsMinimums(values: number[], minimums: number[]) {
+  const descending = (a: number, b: number) => b - a;
+  const sorted = [...values].sort(descending);
+  // undefined >= number is always false
+  return [...minimums]
+    .sort(descending)
+    .every((it, index) => sorted[index] >= it);
 }

@@ -78,7 +78,8 @@ export default component$((props: Props) => {
       headers={headers}
       data={data}
       pagination={combos && combos.length > 25}
-      coloredBands={true}
+      comboType="nrca"
+      components={combos.map((it) => ({ lte: [], nr: it.components }))}
     />
   );
 });
