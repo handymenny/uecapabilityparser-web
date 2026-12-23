@@ -3,11 +3,15 @@ import type { Capabilities } from '~/@types/uecapabilityparser';
 import { getFeatures } from '~/helpers/features';
 
 interface Props {
-  capabilities: Capabilities;
+  capabilities?: Capabilities;
   title: string;
 }
 
 export default component$(({ capabilities, title }: Props) => {
+  if (capabilities === undefined) {
+    return <></>;
+  }
+
   const groups = getFeatures(capabilities);
   if (groups.length === 0) {
     return <></>;

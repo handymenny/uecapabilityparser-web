@@ -115,7 +115,10 @@ export default component$(({ capabilities, inputs }: Props) => {
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
           <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
-            <FeaturesTable capabilities={capabilities} title="Capabilities" />
+            <FeaturesTable
+              capabilities={capabilities ?? undefined}
+              title="Capabilities"
+            />
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
