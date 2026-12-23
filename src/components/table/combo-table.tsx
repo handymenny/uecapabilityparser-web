@@ -5,7 +5,6 @@ import {
   useStore,
 } from '@builder.io/qwik';
 import Pagination from './pagination';
-import Button from '../inputs/button';
 interface Props {
   title?: string;
   headers: string[];
@@ -13,7 +12,6 @@ interface Props {
   hideEmpty: boolean;
   noSpoiler?: boolean;
   pagination?: boolean;
-  coloredBands?: boolean;
   noSearch?: boolean;
 }
 
@@ -76,23 +74,9 @@ export default component$((props: Props) => {
     };
   });
 
-  const monoChrome = useSignal<boolean>(props.coloredBands == false);
-  const monoChromeCss = monoChrome.value ? ' monochrome-bands' : '';
-
   const table = (
     <>
       <div class="flex max-w-full flex-wrap justify-around gap-x-5 sm:justify-between">
-        {props.coloredBands && (
-          <div class={'min-w-full px-2 lg:min-w-52' + monoChromeCss}>
-            <Button
-              type="button"
-              label={monoChrome.value ? 'Colored bands' : 'Monochrome bands'}
-              onClick$={async () => {
-                monoChrome.value = !monoChrome.value;
-              }}
-            />
-          </div>
-        )}
         {pagination && (
           <Pagination
             totalPages={totalPages}
@@ -112,12 +96,7 @@ export default component$((props: Props) => {
           />
         )}
       </div>
-      <table
-        class={
-          'w-full table-auto border-collapse border border-gray-500 text-left' +
-          monoChromeCss
-        }
-      >
+      <table class="w-full table-auto border-collapse border border-gray-500 text-left">
         <thead>
           <tr>
             {headers.map(

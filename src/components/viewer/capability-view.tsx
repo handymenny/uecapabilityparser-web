@@ -141,11 +141,7 @@ export default component$(({ capabilities, inputs }: Props) => {
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
           <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
-            <Lteca
-              combos={capabilities?.lteca}
-              coloredBands={true}
-              title="LTE CA Combos"
-            />
+            <Lteca combos={capabilities?.lteca} title="LTE CA Combos" />
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
