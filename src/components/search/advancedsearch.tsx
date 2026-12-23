@@ -58,7 +58,7 @@ export default component$((props: Props) => {
   const logTypeOptions = [
     { label: 'UE Capability Info hexdump', value: 'H' },
     { label: 'UE Capability Info from Wireshark', value: 'W' },
-    { label: 'UE Capability Info from Qtrun NSG/Airscreen', value: 'N' },
+    { label: 'UE Capability Info from NSG/Efira/Airscreen', value: 'N' },
     { label: 'UE Capability Info from Osix', value: 'O' },
     { label: 'UE Capability Info from Qualcomm Tools', value: 'QC' },
     { label: 'UE Capability Info from TEMS', value: 'T' },
