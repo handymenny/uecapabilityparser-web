@@ -65,7 +65,9 @@ export default component$((props: Props) => {
     data[i++].push(componentsModUlToStr(components, true));
     data[i++].push(componentsScsUlToStr(components));
     data[i++].push(componentsBwUlToStr(components));
-    data[i++].push(ulTxSwitchToStr(ulTxSwitchConfigs, supportUplinkTxSwitch));
+    data[i++].push(
+      ulTxSwitchToStr(components, ulTxSwitchConfigs, supportUplinkTxSwitch),
+    );
     data[i++].push(bcsToStr(bcs));
   });
 

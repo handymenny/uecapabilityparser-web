@@ -655,7 +655,34 @@ export function componentsBwUlToStr(components: ComponentNr[]): string {
   return result.join(' + ');
 }
 
+function maxLayers(mimo?: Mimo): number {
+  switch (mimo?.type) {
+    case 'single':
+      return (mimo as Mimo.single).value;
+    case 'mixed':
+      return Math.max(...(mimo as Mimo.mixed).value);
+    default:
+      return 0;
+  }
+}
+
+// Return the switching bands (e.g. n1-n78), empty if they are the only UL bands.
+// The band with fewer UL layers is the first one, as in 1Tx-2Tx.
+function ulTxSwitchPairToStr(components: ComponentNr[]): string {
+  const ulBands = components.filter((c) => c.bwClassUl).map((c) => c.band);
+  const pair = components.filter((c) => c.ulTxSwitch);
+  if (new Set(ulBands).size <= 2 || pair.length !== 2) return '';
+
+  return pair
+    .sort(
+      (a, b) => maxLayers(a.mimoUl) - maxLayers(b.mimoUl) || a.band - b.band,
+    )
+    .map((c) => `n${c.band}`)
+    .join('-');
+}
+
 export function ulTxSwitchToStr(
+  components: ComponentNr[],
   ulTxSwitchConfigs: UplinkTxSwitchConfig[] | undefined,
   reportNotSupported: boolean,
 ): string {
@@ -685,7 +712,8 @@ export function ulTxSwitchToStr(
         continue;
     }
 
-    const str = `R${config.release} ${modes}: ${option}`;
+    const pair = config.release === 18 ? ulTxSwitchPairToStr(components) : '';
+    const str = `R${config.release} ${pair && `${pair} `}${modes}: ${option}`;
     result.push(str);
   }
 
