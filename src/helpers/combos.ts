@@ -531,58 +531,59 @@ export function componentsMimoUlToStr(
   return result.join(' + ');
 }
 
+/**
+ * Merge the consecutive carriers with the same modulation, e.g. `256(*2) + 64`.
+ * A component mixing modulations is kept as a whole, e.g. `256+64`.
+ */
+function mergeModulations(features: featureWithMultiplier[]) {
+  const runs: { str: string; carriers: number }[] = [];
+  for (const { basicFeature, multiplier } of features) {
+    const [first] = basicFeature;
+    const mixed = basicFeature.some((mod) => mod !== first);
+    const str = mixed ? basicFeature.join('+') : first;
+    const carriers = mixed ? 1 : basicFeature.length * multiplier;
+    const prev = runs.at(-1);
+    if (!mixed && prev?.str === str) {
+      prev.carriers += carriers;
+    } else {
+      runs.push({ str, carriers });
+    }
+  }
+  return runs
+    .map(({ str, carriers }) => (carriers > 1 ? `${str}(*${carriers})` : str))
+    .join(' + ');
+}
+
 export function componentsModDlToStr(
   components: Component[],
   nr: boolean = false,
 ): string {
-  const result: string[] = [];
-  groupComponentsDl(components, nr).forEach((value) => {
-    const component = value[0];
-    const modStr = modToFeatures(
-      component.band,
-      component.modulationDl,
-      component.bwClassDl,
-      nr,
-    );
-    if (modStr !== null) {
-      if (modStr.basicFeature.length === 1) {
-        result.push(modStr.basicFeature[0]);
-      } else {
-        result.push(...multipleFeaturesToStr(modStr, value.length, 1));
-      }
-    }
-  });
-  const firstMod = result[0];
-  const allEquals = result.every((mod) => mod === firstMod);
-  return allEquals ? firstMod : result.join(' + ');
+  const features = components.flatMap(
+    (component) =>
+      modToFeatures(
+        component.band,
+        component.modulationDl,
+        component.bwClassDl,
+        nr,
+      ) ?? [],
+  );
+  return mergeModulations(features);
 }
 
 export function componentsModUlToStr(
   components: Component[],
   nr: boolean = false,
 ): string {
-  const result: string[] = [];
-  groupComponentsUl(components, nr).forEach((value) => {
-    const component = value[0];
-    const modStr = modToFeatures(
-      component.band,
-      component.modulationUl,
-      component.bwClassUl,
-      nr,
-    );
-    if (modStr !== null) {
-      if (modStr.basicFeature.length === 1) {
-        result.push(modStr.basicFeature[0]);
-      } else {
-        result.push(
-          ...multipleFeaturesToStr(modStr, value.length, minMultiplier),
-        );
-      }
-    }
-  });
-  const firstMod = result[0];
-  const allEquals = result.every((mod) => mod === firstMod);
-  return allEquals ? firstMod : result.join(' + ');
+  const features = components.flatMap(
+    (component) =>
+      modToFeatures(
+        component.band,
+        component.modulationUl,
+        component.bwClassUl,
+        nr,
+      ) ?? [],
+  );
+  return mergeModulations(features);
 }
 
 export function componentsScsDlToStr(components: ComponentNr[]): string {
