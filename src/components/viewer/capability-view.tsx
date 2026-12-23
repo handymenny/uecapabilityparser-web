@@ -8,11 +8,11 @@ import Nrca from '~/components/table/nrca';
 import Nrdc from '~/components/table/nrdc';
 import { type Capabilities } from '~/@types/uecapabilityparser';
 import axios from 'axios';
+import FeaturesTable from '../table/features-table';
 import Filters from '../table/filters';
 import MetadataTable from '../table/metadata-table';
 import { Endpoints } from '~/helpers/endpoints';
 import { AlertException } from '~/helpers/alert';
-import Ratcapabilities from '../table/ratcapabilities';
 
 interface Props {
   capabilities: Capabilities;
@@ -115,10 +115,7 @@ export default component$(({ capabilities, inputs }: Props) => {
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
           <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
-            <Ratcapabilities
-              cap={capabilities ?? undefined}
-              title="Generic Capabilities"
-            />
+            <FeaturesTable capabilities={capabilities} title="Capabilities" />
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
