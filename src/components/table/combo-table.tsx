@@ -1,10 +1,20 @@
 import {
+  $,
   component$,
   useSignal,
   useComputed$,
   useStore,
 } from '@builder.io/qwik';
 import Pagination from './pagination';
+import ComboFilters from './combo-filters';
+import {
+  type ComboComponents,
+  type ComboCriteria,
+  type ComboType,
+  isFiltering,
+  matchesCriteria,
+} from '~/helpers/combo-filters';
+import type { LowBand4RxMode } from '~/helpers/low-band-4rx';
 interface Props {
   title?: string;
   headers: string[];
@@ -13,6 +23,9 @@ interface Props {
   noSpoiler?: boolean;
   pagination?: boolean;
   noSearch?: boolean;
+  comboType?: ComboType;
+  /** Components of each row, to offer the filters by component */
+  components?: ComboComponents[];
 }
 
 export default component$((props: Props) => {
@@ -27,9 +40,20 @@ export default component$((props: Props) => {
 
   const columnsIds = [...data.keys()];
   const filters = useStore<string[]>(columnsIds.map(() => ''));
+  const lowBand4Rx = useSignal<LowBand4RxMode>('off');
   const validIds = useComputed$(() => {
     const filterArray = filters;
+    // Not the data of the first render, it changes with the log
+    const data = props.data;
+    const criteria: ComboCriteria = {
+      lowBand4Rx: lowBand4Rx.value,
+    };
+    const filtering = isFiltering(criteria);
     const validIds = [...data[0].keys()].map((rowId) => {
+      if (filtering) {
+        const combo = props.components?.[rowId];
+        if (!combo || !matchesCriteria(combo, criteria)) return;
+      }
       const res = columnsIds.every((colId) => {
         const valueToSearch = filterArray[colId];
         if (valueToSearch == '') {
@@ -74,9 +98,45 @@ export default component$((props: Props) => {
     };
   });
 
+  // Key of the filter inputs, it changes to empty them
+  const clearCount = useSignal(0);
+  const clearFilters = $(() => {
+    filters.fill('');
+    lowBand4Rx.value = 'off';
+    clearCount.value++;
+  });
+  const filtersActive =
+    isFiltering({
+      lowBand4Rx: lowBand4Rx.value,
+    }) || filters.some((it) => it !== '');
+
   const table = (
     <>
-      <div class="flex max-w-full flex-wrap justify-around gap-x-5 sm:justify-between">
+      {!noSearch && props.comboType && props.components && (
+        <div class="flex max-w-full flex-wrap items-start gap-x-5">
+          <ComboFilters
+            key={clearCount.value}
+            type={props.comboType}
+            combos={props.components}
+            lowBand4Rx={lowBand4Rx}
+          />
+        </div>
+      )}
+      <div class="flex max-w-full flex-wrap items-center justify-around gap-x-5 sm:justify-end">
+        {filtersActive && (
+          <div class="my-2 min-w-full sm:mr-auto sm:min-w-0">
+            <span class="font-bold">
+              Showing {totalCombos.value} of {data[0].length}
+            </span>
+            <button
+              type="button"
+              class="ml-3 underline focus:ring-3 focus:ring-gray-400 focus:outline-hidden"
+              onClick$={clearFilters}
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
         {pagination && (
           <Pagination
             totalPages={totalPages}
@@ -109,6 +169,7 @@ export default component$((props: Props) => {
                     {header}
                     {!noSearch && (
                       <input
+                        key={clearCount.value}
                         onKeyUp$={(_, ex) => {
                           filters[columnIndex] = ex.value
                             .replace(/\s/g, '')
