@@ -10,6 +10,7 @@ import {
   maxUplinkDutyCycleClassToStr,
 } from '~/helpers/bands';
 import ComboTable from '~/components/table/combo-table';
+import type { TableHeader } from '~/helpers/table-sort';
 interface Props {
   bands?: BandNrDetails[];
   title?: string;
@@ -20,17 +21,17 @@ export default component$(({ bands, title }: Props) => {
     return <></>;
   }
 
-  const headers = [
-    'Band',
-    'MIMO DL',
-    'MOD DL',
-    'BWs DL (MHz)',
-    'MIMO UL',
-    'MOD UL',
-    'BWs UL (MHz)',
-    'Power Class',
-    'Max Uplink Duty Cycle',
-    'DSS',
+  const headers: TableHeader[] = [
+    { title: 'Band' },
+    { title: 'MIMO DL', sort: 'total' },
+    { title: 'MOD DL', sort: 'max' },
+    { title: 'BWs DL (MHz)', sort: 'max' },
+    { title: 'MIMO UL', sort: 'total' },
+    { title: 'MOD UL', sort: 'max' },
+    { title: 'BWs UL (MHz)', sort: 'max' },
+    { title: 'Power Class' },
+    { title: 'Max Uplink Duty Cycle' },
+    { title: 'DSS' },
   ];
 
   const data: string[][] = [];

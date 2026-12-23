@@ -15,6 +15,7 @@ import {
   bcsToStr,
 } from '~/helpers/combos';
 import ComboTable from '~/components/table/combo-table';
+import type { TableHeader } from '~/helpers/table-sort';
 interface Props {
   combos?: ComboNrDc[];
   title?: string;
@@ -27,28 +28,28 @@ export default component$((props: Props) => {
     return <></>;
   }
 
-  const headers = [
-    'FR1 DL',
-    'FR1 MIMO DL',
-    'FR1 MOD DL (QAM)',
-    'FR1 SCS DL (kHz)',
-    'FR1 BW DL (MHz)',
-    'FR2 DL',
-    'FR2 MIMO DL',
-    'FR2 MOD DL (QAM)',
-    'FR2 SCS DL (kHz)',
-    'FR2 BW DL (MHz)',
-    'FR1 UL',
-    'FR1 MIMO UL',
-    'FR1 MOD UL (QAM)',
-    'FR1 SCS UL (kHz)',
-    'FR1 BW UL (MHz)',
-    'FR2 UL',
-    'FR2 MIMO UL',
-    'FR2 MOD UL (QAM)',
-    'FR2 SCS UL (kHz)',
-    'FR2 BW UL (MHz)',
-    'BCS',
+  const headers: TableHeader[] = [
+    { title: 'FR1 DL' },
+    { title: 'FR1 MIMO DL', sort: 'total' },
+    { title: 'FR1 MOD DL (QAM)', sort: 'max' },
+    { title: 'FR1 SCS DL (kHz)' },
+    { title: 'FR1 BW DL (MHz)', sort: 'total' },
+    { title: 'FR2 DL' },
+    { title: 'FR2 MIMO DL', sort: 'total' },
+    { title: 'FR2 MOD DL (QAM)', sort: 'max' },
+    { title: 'FR2 SCS DL (kHz)' },
+    { title: 'FR2 BW DL (MHz)', sort: 'total' },
+    { title: 'FR1 UL' },
+    { title: 'FR1 MIMO UL', sort: 'total' },
+    { title: 'FR1 MOD UL (QAM)', sort: 'max' },
+    { title: 'FR1 SCS UL (kHz)' },
+    { title: 'FR1 BW UL (MHz)', sort: 'total' },
+    { title: 'FR2 UL' },
+    { title: 'FR2 MIMO UL', sort: 'total' },
+    { title: 'FR2 MOD UL (QAM)', sort: 'max' },
+    { title: 'FR2 SCS UL (kHz)' },
+    { title: 'FR2 BW UL (MHz)', sort: 'total' },
+    { title: 'BCS' },
   ];
 
   const data: string[][] = [];

@@ -11,6 +11,7 @@ import {
   bcsToStr,
 } from '~/helpers/combos';
 import ComboTable from '~/components/table/combo-table';
+import type { TableHeader } from '~/helpers/table-sort';
 interface Props {
   combos?: ComboLte[];
   title?: string;
@@ -26,14 +27,14 @@ export default component$((props: Props) => {
     return <></>;
   }
 
-  const headers = [
-    'LTE DL',
-    'MIMO DL',
-    'Mod DL (QAM)',
-    'LTE UL',
-    'MIMO UL',
-    'Mod UL (QAM)',
-    'BCS',
+  const headers: TableHeader[] = [
+    { title: 'LTE DL' },
+    { title: 'MIMO DL', sort: 'total' },
+    { title: 'Mod DL (QAM)', sort: 'max' },
+    { title: 'LTE UL' },
+    { title: 'MIMO UL', sort: 'total' },
+    { title: 'Mod UL (QAM)', sort: 'max' },
+    { title: 'BCS' },
   ];
 
   const data: string[][] = [];

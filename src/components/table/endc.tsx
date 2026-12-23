@@ -15,6 +15,7 @@ import {
   bcsToStr,
 } from '~/helpers/combos';
 import ComboTable from '~/components/table/combo-table';
+import type { TableHeader } from '~/helpers/table-sort';
 interface Props {
   combos?: ComboEnDc[];
   title?: string;
@@ -27,26 +28,26 @@ export default component$((props: Props) => {
     return <></>;
   }
 
-  const headers = [
-    'LTE DL',
-    'LTE MIMO DL',
-    'LTE MOD DL (QAM)',
-    'NR DL',
-    'NR MIMO DL',
-    'NR MOD DL (QAM)',
-    'NR SCS DL (kHz)',
-    'NR BW DL (MHz)',
-    'LTE UL',
-    'LTE MIMO UL',
-    'LTE Mod UL (QAM)',
-    'NR UL',
-    'NR MIMO UL',
-    'NR MOD UL (QAM)',
-    'NR SCS UL (kHz)',
-    'NR BW UL (MHz)',
-    'BCS LTE',
-    'BCS NR',
-    'BCS INTRA ENDC',
+  const headers: TableHeader[] = [
+    { title: 'LTE DL' },
+    { title: 'LTE MIMO DL', sort: 'total' },
+    { title: 'LTE MOD DL (QAM)', sort: 'max' },
+    { title: 'NR DL' },
+    { title: 'NR MIMO DL', sort: 'total' },
+    { title: 'NR MOD DL (QAM)', sort: 'max' },
+    { title: 'NR SCS DL (kHz)' },
+    { title: 'NR BW DL (MHz)', sort: 'total' },
+    { title: 'LTE UL' },
+    { title: 'LTE MIMO UL', sort: 'total' },
+    { title: 'LTE Mod UL (QAM)', sort: 'max' },
+    { title: 'NR UL' },
+    { title: 'NR MIMO UL', sort: 'total' },
+    { title: 'NR MOD UL (QAM)', sort: 'max' },
+    { title: 'NR SCS UL (kHz)' },
+    { title: 'NR BW UL (MHz)', sort: 'total' },
+    { title: 'BCS LTE' },
+    { title: 'BCS NR' },
+    { title: 'BCS INTRA ENDC' },
   ];
 
   const data: string[][] = [];

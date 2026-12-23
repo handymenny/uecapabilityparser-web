@@ -3,6 +3,7 @@ import type { BandLteDetails } from '~/@types/uecapabilityparser';
 
 import { modulationToStr, mimoToStr, powerClassToStr } from '~/helpers/bands';
 import ComboTable from '~/components/table/combo-table';
+import type { TableHeader } from '~/helpers/table-sort';
 interface Props {
   bands?: BandLteDetails[];
   title?: string;
@@ -13,13 +14,13 @@ export default component$(({ bands, title }: Props) => {
     return <></>;
   }
 
-  const headers = [
-    'Band',
-    'MIMO DL',
-    'MOD DL',
-    'MIMO UL',
-    'MOD UL',
-    'Power Class',
+  const headers: TableHeader[] = [
+    { title: 'Band' },
+    { title: 'MIMO DL', sort: 'total' },
+    { title: 'MOD DL', sort: 'max' },
+    { title: 'MIMO UL', sort: 'total' },
+    { title: 'MOD UL', sort: 'max' },
+    { title: 'Power Class' },
   ];
 
   const data: string[][] = [];

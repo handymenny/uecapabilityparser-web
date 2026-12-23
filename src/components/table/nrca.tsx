@@ -16,6 +16,7 @@ import {
   ulTxSwitchToStr,
 } from '~/helpers/combos';
 import ComboTable from '~/components/table/combo-table';
+import type { TableHeader } from '~/helpers/table-sort';
 interface Props {
   combos?: ComboNr[];
   title?: string;
@@ -28,19 +29,19 @@ export default component$((props: Props) => {
     return <></>;
   }
 
-  const headers = [
-    'NR DL',
-    'MIMO DL',
-    'MOD DL (QAM)',
-    'SCS DL (kHz)',
-    'BW DL (MHz)',
-    'NR UL',
-    'MIMO UL',
-    'MOD UL (QAM)',
-    'SCS UL (kHz)',
-    'BW UL (MHz)',
-    'UL TX Switch',
-    'BCS',
+  const headers: TableHeader[] = [
+    { title: 'NR DL' },
+    { title: 'MIMO DL', sort: 'total' },
+    { title: 'MOD DL (QAM)', sort: 'max' },
+    { title: 'SCS DL (kHz)' },
+    { title: 'BW DL (MHz)', sort: 'total' },
+    { title: 'NR UL' },
+    { title: 'MIMO UL', sort: 'total' },
+    { title: 'MOD UL (QAM)', sort: 'max' },
+    { title: 'SCS UL (kHz)' },
+    { title: 'BW UL (MHz)', sort: 'total' },
+    { title: 'UL TX Switch' },
+    { title: 'BCS' },
   ];
 
   // check if any has ulTxSwitch not null/empty
