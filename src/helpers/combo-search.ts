@@ -9,8 +9,10 @@ import { bwClassCCs, meetsMinimums, perCarrier } from './combos';
 
 type Component = ComponentLte | ComponentNr;
 
-interface SearchDirection {
-  bwClass: string;
+/** Class, minimum layers and minimum bandwidths of the carriers. */
+interface ComponentSpec {
+  /** Any class if missing */
+  bwClass?: string;
   mimo?: number[];
   bw?: number[];
 }
@@ -18,8 +20,8 @@ interface SearchDirection {
 export interface SearchComponent {
   band: number;
   nr: boolean;
-  dl: SearchDirection;
-  ul?: SearchDirection;
+  dl: ComponentSpec;
+  ul?: ComponentSpec;
 }
 
 export class ComboSearchError extends Error {}
@@ -27,6 +29,8 @@ export class ComboSearchError extends Error {}
 const lteClasses = /^[A-F]$/;
 const nrFr1Classes = /^[A-EG-O]$/;
 const nrFr2Classes = /^([A-M]|[O-W]|R([2-9]|1[0-2]))$/;
+
+const isNrOnly = (type: ComboType) => type === 'nrca' || type === 'nrdc';
 
 function isValidClass(band: number, bwClass: string, nr: boolean) {
   if (!nr) {
@@ -54,7 +58,11 @@ function parseClass(
   input: string,
   band: number,
   nr: boolean,
-): SearchDirection | undefined {
+): ComponentSpec | undefined {
+  if (input.startsWith('*')) {
+    const layers = [...input.slice(1)].map(Number);
+    return layers.length > 0 ? { mimo: layers } : {};
+  }
   for (let length = Math.min(3, input.length); length > 0; length--) {
     const bwClass = input.slice(0, length);
     if (!isValidClass(band, bwClass, nr)) {
@@ -72,17 +80,19 @@ function parseClass(
   return undefined;
 }
 
-function parseComponent(input: string): SearchComponent {
+function parseComponent(input: string, type: ComboType): SearchComponent {
   // band, class and MIMO DL, BW DL, class and MIMO UL, BW UL
   const match =
-    /^(N?)(\d+)([A-Z]\d*)(?::([\d_]+))?(?:\|?([A-Z]\d*)(?::([\d_]+))?)?$/.exec(
+    /^(N?)(\d+)([A-Z*]\d*)?(?::([\d_]+))?(?:\|?([A-Z*]\d*)(?::([\d_]+))?)?$/.exec(
       input,
     );
   if (match === null) {
     throw new ComboSearchError(`"${input}" is not a valid component`);
   }
 
-  const nr = match[1] !== '';
+  const prefix = match[1];
+  // Only EN-DC needs the prefix, to distinguish NR from LTE
+  const nr = prefix === 'N' || (prefix === '' && isNrOnly(type));
   const band = parseInt(match[2]);
 
   const parseDirection = (classAndMimo: string, bwStr?: string) => {
@@ -99,7 +109,10 @@ function parseComponent(input: string): SearchComponent {
         );
       }
       const bws = bwStr.split('_').map((it) => parseInt(it));
-      direction.bw = expand(bws, bwClassCCs(band, direction.bwClass, nr));
+      direction.bw =
+        direction.bwClass === undefined
+          ? bws
+          : expand(bws, bwClassCCs(band, direction.bwClass, nr));
       if (direction.bw === undefined || bws.some(isNaN)) {
         throw new ComboSearchError(`"${bwStr}" is not valid in "${input}"`);
       }
@@ -110,14 +123,16 @@ function parseComponent(input: string): SearchComponent {
   return {
     band,
     nr,
-    dl: parseDirection(match[3], match[4]),
+    dl: parseDirection(match[3] ?? '*', match[4]),
     ul: match[5] ? parseDirection(match[5], match[6]) : undefined,
   };
 }
 
 /**
  * Parse a combo like "1A4+3C44A+n78C44:100_60|A2:100". Layers and bandwidths are
- * optional. Throw ComboSearchError if it's invalid.
+ * optional, and a band alone or with * matches any class, like "78*4:100". NR
+ * bands need the prefix only in EN-DC.
+ * Throw ComboSearchError if it's invalid.
  */
 export function parseComboSearch(
   input: string,
@@ -127,13 +142,10 @@ export function parseComboSearch(
   if (text === '') {
     return [];
   }
-  const components = text.split('+').map(parseComponent);
+  const components = text.split('+').map((it) => parseComponent(it, type));
 
   if (type === 'lteca' && components.some((it) => it.nr)) {
     throw new ComboSearchError('LTE CA combos have only LTE bands');
-  }
-  if ((type === 'nrca' || type === 'nrdc') && components.some((it) => !it.nr)) {
-    throw new ComboSearchError('NR bands must start with n, e.g. n78A');
   }
   return components;
 }
@@ -145,18 +157,24 @@ function atLeast(required: number[] | undefined, actual: number[]) {
 
 function matchesDirection(
   { band, nr }: SearchComponent,
-  search: SearchDirection,
+  search: ComponentSpec,
   bwClass?: string,
   mimo?: Mimo,
   bw?: Bandwidth,
 ) {
-  if (search.bwClass !== bwClass) {
+  if (
+    bwClass === undefined ||
+    (search.bwClass !== undefined && search.bwClass !== bwClass)
+  ) {
     return false;
   }
   const carriers = bwClassCCs(band, bwClass, nr);
+  // If the class isn't in the search, the number of carriers is known only now
+  const required = (values?: number[]) =>
+    values && (expand(values, carriers) ?? values);
   return (
-    atLeast(search.mimo, perCarrier<number>(mimo, carriers)) &&
-    atLeast(search.bw, perCarrier<number>(bw, carriers))
+    atLeast(required(search.mimo), perCarrier<number>(mimo, carriers)) &&
+    atLeast(required(search.bw), perCarrier<number>(bw, carriers))
   );
 }
 
