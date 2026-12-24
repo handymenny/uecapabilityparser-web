@@ -11,13 +11,20 @@ type Component = ComponentLte | ComponentNr;
 export type LowBand4RxMode = 'off' | 'any' | 'all';
 
 /** LTE and NR bands with the downlink below 1 GHz. */
-const lowBands = new Set([
+const lowBandsDl = new Set([
   5, 6, 8, 12, 13, 14, 17, 18, 19, 20, 26, 27, 28, 29, 31, 44, 67, 68, 71, 72,
   73, 85, 87, 88, 100, 103, 105, 106, 107, 108,
 ]);
 
 export function isLowBand(band: number) {
-  return lowBands.has(band);
+  return lowBandsDl.has(band);
+}
+
+export function has4RxLowBand(components: Component[]): boolean {
+  return components.some(
+    (it) =>
+      isLowBand(it.band) && Math.max(...perCarrier<number>(it.mimoDl)) >= 4,
+  );
 }
 
 export function matchesLowBand4Rx(

@@ -9,7 +9,8 @@ import type {
   Modulation,
 } from '~/@types/uecapabilityparser';
 import { bwClassCCs, perCarrier } from './combos';
-import { isLowBand, matchesLowBand4Rx } from './low-band-4rx';
+import { isFddOrSdlBand, nrTddBands, sulBands } from './duplex';
+import { has4RxLowBand, isLowBand } from './low-band-4rx';
 
 type Component = ComponentLte | ComponentNr;
 
@@ -24,18 +25,12 @@ export interface FeatureGroup {
   features: Feature[];
 }
 
-const tddBands = new Set([
-  34, 38, 39, 40, 41, 46, 47, 48, 50, 51, 53, 54, 77, 78, 79, 90, 96, 101, 102,
-  104,
-]);
-const sulBands = new Set([80, 81, 82, 83, 84, 86, 89, 95, 97, 98, 99]);
 const sdlBands = new Set([29, 67, 75, 76]);
 const modulationOrders = ['qam16', 'qam64', 'qam256', 'qam1024'];
 
 const isFr2 = ({ band }: ComponentNr) => band > 256;
-const isTdd = ({ band }: ComponentNr) => tddBands.has(band);
-const isFdd = (it: ComponentNr) =>
-  !isTdd(it) && !isFr2(it) && !sulBands.has(it.band);
+const isTdd = ({ band }: ComponentNr) => nrTddBands.has(band);
+const isFdd = ({ band }: ComponentNr) => isFddOrSdlBand(band, true);
 
 const layers = (mimo?: Mimo) => perCarrier<number>(mimo);
 const bandwidths = (bw?: Bandwidth) => perCarrier<number>(bw);
@@ -95,7 +90,7 @@ function lowBandPairs(combos: Component[][], prefix: string) {
 
 function lowBands4Rx(components: Component[], prefix = '') {
   return bandList(
-    components.filter((it) => matchesLowBand4Rx([it], 'any')),
+    components.filter((it) => has4RxLowBand([it])),
     prefix,
   );
 }
