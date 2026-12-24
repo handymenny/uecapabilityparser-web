@@ -8,8 +8,11 @@ import {
 import {
   type ComboFilter,
   type ComboType,
+  type FilterChoices,
   type FilterOption,
+  type ChipMatch,
   type ChipOperator,
+  type TxSwitchField,
   filterKinds,
   getFilterLabel,
   getScopeLabel,
@@ -17,6 +20,7 @@ import {
 } from '~/helpers/combo-filters';
 import { ComboSearchError, parseComboSearch } from '~/helpers/combo-search';
 import ChipSelect from './chip-select';
+import ChipTag from './chip-tag';
 import FilterChip from './filter-chip';
 
 interface Props {
@@ -26,6 +30,7 @@ interface Props {
   values: string[];
   /** Scopes that can match */
   scopes: string[];
+  txSwitch: FilterChoices['txSwitch'];
   onChange$: PropFunction<(changes: Partial<ComboFilter>) => void>;
   onRemove$: PropFunction<() => void>;
 }
@@ -48,6 +53,19 @@ const operators: { value: ChipOperator; label: string }[] = [
   { value: '>=', label: '≥' },
   { value: '=', label: '=' },
   { value: '<=', label: '≤' },
+];
+
+const matches: { value: ChipMatch; label: string }[] = [
+  { value: 'any', label: 'has any of' },
+  { value: 'all', label: 'has all of' },
+  { value: 'none', label: 'has none of' },
+];
+
+const txSwitchFields: { field: TxSwitchField; any: string }[] = [
+  { field: 'release', any: 'any release' },
+  { field: 'mode', any: 'any mode' },
+  { field: 'option', any: 'any option' },
+  { field: 'pair', any: 'any band pair' },
 ];
 
 /** The values of the log can change, keep the selected one anyway. */
@@ -117,6 +135,86 @@ export default component$((props: Props) => {
             }
           }}
         />
+      </FilterChip>
+    );
+  }
+
+  if (mode === 'list') {
+    const { selected } = filter;
+    const others = props.values.filter((it) => !selected.includes(it));
+    return (
+      <FilterChip
+        label={label}
+        controlId={id}
+        hint={hint}
+        hintId={hintId}
+        onRemove$={onRemove$}
+      >
+        <ChipSelect
+          label={`${label} match`}
+          options={matches}
+          selected={filter.match}
+          onChange$={(value) => onChange$({ match: value as ChipMatch })}
+        />
+        {selected.map((it) => (
+          <ChipTag
+            key={it}
+            label={`${label} ${it}`}
+            onRemove$={() =>
+              onChange$({ selected: selected.filter((other) => other !== it) })
+            }
+          >
+            {it}
+          </ChipTag>
+        ))}
+        {others.length > 0 && (
+          <ChipSelect
+            key="add"
+            id={id}
+            options={[{ value: '', label: '+ add' }, ...others.map(toOption)]}
+            selected=""
+            resets={true}
+            onChange$={(value) => {
+              if (value !== '') onChange$({ selected: [...selected, value] });
+            }}
+          />
+        )}
+      </FilterChip>
+    );
+  }
+
+  if (mode === 'tx-switch') {
+    return (
+      <FilterChip
+        label={label}
+        controlId={`${id}-release`}
+        hint={hint}
+        hintId={hintId}
+        onRemove$={onRemove$}
+      >
+        {txSwitchFields
+          .filter(({ field }) => props.txSwitch[field].length > 0)
+          .map(({ field, any }) => (
+            <ChipSelect
+              key={field}
+              id={`${id}-${field}`}
+              label={`${label} ${field}`}
+              options={[
+                { value: '', label: any },
+                ...withSelected(
+                  props.txSwitch[field],
+                  filter.txSwitch[field],
+                ).map((value) => ({
+                  value,
+                  label: field === 'release' ? `≥ R${value}` : value,
+                })),
+              ]}
+              selected={filter.txSwitch[field]}
+              onChange$={(value) =>
+                onChange$({ txSwitch: { ...filter.txSwitch, [field]: value } })
+              }
+            />
+          ))}
       </FilterChip>
     );
   }

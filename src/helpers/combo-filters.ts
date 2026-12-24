@@ -1,4 +1,9 @@
-import type { ComponentLte, ComponentNr } from '~/@types/uecapabilityparser';
+import type {
+  BCS,
+  ComponentLte,
+  ComponentNr,
+  UplinkTxSwitchConfig,
+} from '~/@types/uecapabilityparser';
 import { type SearchComponent, matchesComboSearch } from './combo-search';
 import { bwClassCCs, perCarrier } from './combos';
 import { isFddOrSdlBand, isFr2Band, isTddBand, sulBands } from './duplex';
@@ -10,6 +15,9 @@ export type ComboType = 'lteca' | 'endc' | 'nrca' | 'nrdc';
 export interface ComboComponents {
   lte: ComponentLte[];
   nr: ComponentNr[];
+  /** By name, because EN-DC has more than one */
+  bcs?: Record<string, BCS | undefined>;
+  ulTxSwitchConfigs?: UplinkTxSwitchConfig[];
 }
 
 interface Carriers {
@@ -21,8 +29,10 @@ interface Carriers {
  * - components: the combo contains the components
  * - carrier: compare the value of each carrier
  * - total: compare the sum of the values of all the carriers
+ * - list: the combo has any, all or none of the selected values
+ * - tx-switch: one of the UL Tx switching configs has all the selected values
  */
-type Mode = 'components' | 'carrier' | 'total';
+type Mode = 'components' | 'carrier' | 'total' | 'list' | 'tx-switch';
 
 export interface FilterKind {
   label: string;
@@ -42,7 +52,11 @@ export interface FilterKind {
   exact?: boolean;
   /** Values of the carriers of a component */
   values?: (component: Carriers) => number[];
+  /** Values of the whole combo, for the list mode */
+  comboValues?: (combo: ComboComponents) => string[];
 }
+
+export type ChipMatch = 'any' | 'all' | 'none';
 
 export type ChipOperator = '>=' | '=' | '<=';
 
@@ -56,7 +70,16 @@ export interface ComboFilter {
   scope: string;
   /** Parsed value, for the components mode */
   search: SearchComponent[];
+  /** For the list mode */
+  selected: string[];
+  /** For the list mode */
+  match: ChipMatch;
+  /** For the tx-switch mode, empty to accept any value */
+  txSwitch: TxSwitch;
 }
+
+export type TxSwitchField = 'release' | 'mode' | 'option' | 'pair';
+export type TxSwitch = Record<TxSwitchField, string>;
 
 function carriers({ component, nr }: Carriers, direction: 'dl' | 'ul') {
   const { band, bwClassDl, bwClassUl } = component;
@@ -169,6 +192,27 @@ function directionKinds(direction: 'dl' | 'ul'): Record<string, FilterKind> {
   };
 }
 
+function bcsValues(bcs?: BCS): string[] {
+  switch (bcs?.type) {
+    case 'all':
+      return ['All'];
+    case 'single':
+      return [String((bcs as BCS.single).value)];
+    case 'multi':
+      return (bcs as BCS.multi).value.map(String);
+    default:
+      return [];
+  }
+}
+
+const bcsKind = (name: string): FilterKind => ({
+  label: name,
+  hint: 'Bandwidth combination sets. Combos with "All" have every number',
+  group: 'Other',
+  mode: 'list',
+  comboValues: ({ bcs }) => bcsValues(bcs?.[name]),
+});
+
 export const filterKinds: Record<string, FilterKind> = {
   ...directionKinds('dl'),
   ...directionKinds('ul'),
@@ -185,6 +229,16 @@ export const filterKinds: Record<string, FilterKind> = {
       return maxScs ? [maxScs] : [];
     },
   },
+  bcs: bcsKind('BCS'),
+  'bcs-lte': bcsKind('BCS LTE'),
+  'bcs-nr': bcsKind('BCS NR'),
+  'bcs-intra-endc': bcsKind('BCS intra EN-DC'),
+  'ul-tx-switch': {
+    label: 'UL Tx switch',
+    hint: 'Has UL Tx switch. One configuration must match all your choices',
+    group: 'Other',
+    mode: 'tx-switch',
+  },
 };
 
 /** As in the table headers, only EN-DC needs to tell what is only for NR. */
@@ -194,6 +248,30 @@ export function getFilterLabel(kind: string, type: ComboType) {
   // DL total BW -> DL NR total BW
   return direction ? label.replace(' ', ' NR ') : `NR ${label}`;
 }
+
+/** Return the values of each UL Tx switching config of the combo. */
+function txSwitchConfigs({ nr, ulTxSwitchConfigs = [] }: ComboComponents) {
+  const pair = nr
+    .filter((it) => it.ulTxSwitch)
+    .map((it) => it.band)
+    .sort((a, b) => a - b)
+    .map((band) => `n${band}`)
+    .join('-');
+  return ulTxSwitchConfigs
+    .filter(({ option }) => (option as string) !== 'NONE')
+    .map(({ release, modes, option }) => ({
+      release: [String(release)],
+      // MODE_1T2T -> 1Tx-2Tx
+      mode: modes.map((it) => `${it[5]}Tx-${it[7]}Tx`),
+      option:
+        (option as string) === 'BOTH'
+          ? ['Switched UL', 'Dual UL']
+          : [(option as string) === 'DUAL_UL' ? 'Dual UL' : 'Switched UL'],
+      pair: pair ? [pair] : [],
+    }));
+}
+
+const txSwitchFields: TxSwitchField[] = ['release', 'mode', 'option', 'pair'];
 
 const allComponents = ({ lte, nr }: ComboComponents): Carriers[] => [
   ...lte.map((component) => ({ component, nr: false })),
@@ -262,6 +340,7 @@ export interface FilterChoices {
   values: Record<string, string[]>;
   /** Ids of the scopes that can match by kind, bands included */
   scopes: Record<string, string[]>;
+  txSwitch: Record<TxSwitchField, string[]>;
 }
 
 /** Return the scopes with at least one of the components. */
@@ -292,10 +371,18 @@ export function getFilterChoices(combos: ComboComponents[]): FilterChoices {
   const rows = combos.map(allComponents);
   const components = rows.flat();
 
+  const configs = combos.flatMap(txSwitchConfigs);
+  const txValues = (field: TxSwitchField) =>
+    [...new Set(configs.flatMap((it) => it[field]))].sort(collator.compare);
+
   const values: Record<string, string[]> = {};
-  for (const [id, { mode, values: getValues }] of Object.entries(filterKinds)) {
+  for (const [id, { mode, values: getValues, comboValues }] of Object.entries(
+    filterKinds,
+  )) {
     const found = new Set<string>();
-    if (mode === 'carrier') {
+    if (mode === 'list') {
+      combos.forEach((it) => comboValues!(it).forEach((v) => found.add(v)));
+    } else if (mode === 'carrier') {
       components.forEach((it) =>
         getValues!(it).forEach((v) => found.add(String(v))),
       );
@@ -303,7 +390,11 @@ export function getFilterChoices(combos: ComboComponents[]): FilterChoices {
       rows.forEach((row) => found.add(String(sum(row.flatMap(getValues!)))));
       found.delete('0');
     }
-    if (found.size > 0 || mode === 'components') {
+    if (
+      found.size > 0 ||
+      mode === 'components' ||
+      (mode === 'tx-switch' && configs.length > 0)
+    ) {
       values[id] = [...found].sort(collator.compare);
     }
   }
@@ -321,6 +412,12 @@ export function getFilterChoices(combos: ComboComponents[]): FilterChoices {
 
   return {
     values,
+    txSwitch: {
+      release: txValues('release'),
+      mode: txValues('mode'),
+      option: txValues('option'),
+      pair: txValues('pair'),
+    },
     scopes: scopesByKind,
   };
 }
@@ -346,22 +443,62 @@ function compare(actual: number, operator: ChipOperator, expected: number) {
 }
 
 /** A filter without a value doesn't exclude anything. */
-export function isActive({ kind, value, search }: ComboFilter) {
+export function isActive({ kind, value, search, selected }: ComboFilter) {
   switch (filterKinds[kind].mode) {
     case 'components':
       return search.length > 0;
+    case 'list':
+      return selected.length > 0;
+    case 'tx-switch':
+      return true;
     default:
       return value !== '';
   }
 }
 
+function matchesItems<T>(
+  match: ChipMatch,
+  items: T[],
+  has: (it: T) => boolean,
+) {
+  switch (match) {
+    case 'all':
+      return items.every(has);
+    case 'none':
+      return !items.some(has);
+    default:
+      return items.some(has);
+  }
+}
+
 function matchesFilter(combo: ComboComponents, filter: ComboFilter): boolean {
   const { kind, operator, value, scope, search } = filter;
-  const { mode, direction, nrOnly, values } = filterKinds[kind];
+  const { mode, direction, nrOnly, values, comboValues } = filterKinds[kind];
 
   if (mode === 'components') {
     return matchesComboSearch(search, combo.lte, combo.nr);
   }
+  if (mode === 'list') {
+    const available = comboValues!(combo);
+    return matchesItems(
+      filter.match,
+      filter.selected,
+      (it) => available.includes(it) || available.includes('All'),
+    );
+  }
+  if (mode === 'tx-switch') {
+    return txSwitchConfigs(combo).some((config) =>
+      txSwitchFields.every((field) => {
+        const wanted = filter.txSwitch[field];
+        if (wanted === '') return true;
+        // The release is the minimum one
+        return field === 'release'
+          ? config.release.some((it) => Number(it) >= Number(wanted))
+          : config[field].includes(wanted);
+      }),
+    );
+  }
+
   const expected = Number(value);
   const components = allComponents(combo).filter((it) =>
     inScope(it, scope, direction),

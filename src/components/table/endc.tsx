@@ -91,6 +91,11 @@ export default component$((props: Props) => {
       components={combos.map((it) => ({
         lte: it.componentsLte,
         nr: it.componentsNr,
+        bcs: {
+          'BCS LTE': it.bcsEutra,
+          'BCS NR': it.bcsNr,
+          'BCS intra EN-DC': it.bcsIntraEndc,
+        },
       }))}
     />
   );

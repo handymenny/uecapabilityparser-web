@@ -54,6 +54,9 @@ export default component$((props: Props) => {
               value: mode === 'components' || typed ? '' : best,
               scope: 'any',
               search: [],
+              selected: [],
+              match: 'any',
+              txSwitch: { release: '', mode: '', option: '', pair: '' },
             },
           ];
         }}
@@ -83,6 +86,7 @@ export default component$((props: Props) => {
             filter={filter}
             values={choices.value.values[kind] ?? []}
             scopes={choices.value.scopes[kind] ?? []}
+            txSwitch={choices.value.txSwitch}
             onChange$={(changes) => {
               filters.value = filters.value.map((it) =>
                 it.id === id ? { ...it, ...changes } : it,
