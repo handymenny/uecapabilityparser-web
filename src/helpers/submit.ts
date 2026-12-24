@@ -9,7 +9,7 @@ import { StatusHelper } from './status';
 import { getLogTypeOption } from './logtypes';
 
 const preprocessorUrl =
-  '[prepocessor](https://github.com/HandyMenny/uecapabilityparser-prepocessor)';
+  '[preprocessor](https://github.com/HandyMenny/uecapabilityparser-preprocessor)';
 const pcapNgError = `PcapNg isn't supported, please convert this file to PCAP before submitting.<br>You can use ${preprocessorUrl} to do that.`;
 const tooBigError = `Input data too big for this instance.<br> You can use ${preprocessorUrl} to reduce its size.<br>Alternatively, you can run you own instance or use cli.`;
 const noLogError = 'No log attached.';

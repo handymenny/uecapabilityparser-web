@@ -37,6 +37,20 @@ export default component$((props: Props) => {
           type.value = value;
         }}
       />
+      {prefix === '0-' && options.some((it) => it.value === 'P') && (
+        <p class="mt-2 text-sm text-gray-600">
+          PCAPNG captures and some baseband traces are supported through{' '}
+          <a
+            class="underline"
+            href="https://github.com/HandyMenny/uecapabilityparser-preprocessor"
+            target="_blank"
+            rel="noreferrer"
+          >
+            preprocessor
+          </a>
+          : it converts them to PCAP and can also reduce the size of large logs.
+        </p>
+      )}
       <TextInput
         label="Description"
         placeholder="Enter a description. The description will be saved if store is enabled"
