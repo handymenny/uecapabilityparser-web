@@ -57,7 +57,6 @@ export default component$(({ capabilities, inputs }: Props) => {
     const data = {
       type: type,
       input: capabilities?.[type],
-      newCsvFormat: true,
     };
     const url = Endpoints.CSV;
     try {
