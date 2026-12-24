@@ -1,37 +1,396 @@
 import type { ComponentLte, ComponentNr } from '~/@types/uecapabilityparser';
-import { type BandwidthCriterion, matchesBandwidth } from './bandwidth-filter';
 import { type SearchComponent, matchesComboSearch } from './combo-search';
-import { type LowBand4RxMode, matchesLowBand4Rx } from './low-band-4rx';
+import { bwClassCCs, perCarrier } from './combos';
+import { isFddOrSdlBand, isFr2Band, isTddBand, sulBands } from './duplex';
+import { isLowBand, isLowBandUl } from './low-band-4rx';
 
 export type ComboType = 'lteca' | 'endc' | 'nrca' | 'nrdc';
 
-/** The components of a row of a combo table. */
+/** What the filters need to know about a row of a combo table. */
 export interface ComboComponents {
   lte: ComponentLte[];
   nr: ComponentNr[];
 }
 
-export interface ComboCriteria {
-  lowBand4Rx: LowBand4RxMode;
-  bandwidths: BandwidthCriterion[];
+interface Carriers {
+  component: ComponentLte | ComponentNr;
+  nr: boolean;
+}
+
+/**
+ * - components: the combo contains the components
+ * - carrier: compare the value of each carrier
+ * - total: compare the sum of the values of all the carriers
+ */
+type Mode = 'components' | 'carrier' | 'total';
+
+export interface FilterKind {
+  label: string;
+  group: 'Downlink' | 'Uplink' | 'Other';
+  mode: Mode;
+  unit?: string;
+  /** The log has it only for NR */
+  nrOnly?: boolean;
+  /** Explains what is compared */
+  hint?: string;
+  /** Typed by the user, instead of chosen from the available values */
+  typed?: boolean;
+  direction?: 'dl' | 'ul';
+  /** The bands to check can be chosen */
+  scoped?: boolean;
+  /** Look only for the exact value */
+  exact?: boolean;
+  /** Values of the carriers of a component */
+  values?: (component: Carriers) => number[];
+}
+
+export type ChipOperator = '>=' | '=' | '<=';
+
+export interface ComboFilter {
+  /** Unique in the table, the same kind can be used more than once */
+  id: number;
+  kind: string;
+  operator: ChipOperator;
+  /** Empty if the filter is not set yet */
+  value: string;
+  scope: string;
+  /** Parsed value, for the components mode */
   search: SearchComponent[];
 }
 
-export function isFiltering(criteria: ComboCriteria) {
-  return (
-    criteria.lowBand4Rx !== 'off' ||
-    criteria.bandwidths.length > 0 ||
-    criteria.search.length > 0
-  );
+function carriers({ component, nr }: Carriers, direction: 'dl' | 'ul') {
+  const { band, bwClassDl, bwClassUl } = component;
+  const bwClass = direction === 'dl' ? bwClassDl : bwClassUl;
+  return bwClass === undefined ? 0 : bwClassCCs(band, bwClass, nr);
 }
 
-export function matchesCriteria(
-  { lte, nr }: ComboComponents,
-  criteria: ComboCriteria,
-) {
-  return (
-    matchesLowBand4Rx([...lte, ...nr], criteria.lowBand4Rx) &&
-    matchesBandwidth(nr, criteria.bandwidths) &&
-    matchesComboSearch(criteria.search, lte, nr)
+/** Return the values of a feature for each carrier, empty if unknown. */
+function featureValues(
+  it: Carriers,
+  direction: 'dl' | 'ul',
+  feature?: { type: string; value?: any },
+): number[] {
+  const count = carriers(it, direction);
+  if (count === 0) return [];
+  return perCarrier<number | string>(feature, count)
+    .map((value) => Number(String(value).replace('qam', '')))
+    .filter((value) => value > 0);
+}
+
+const mimoValues = (direction: 'dl' | 'ul') => (it: Carriers) =>
+  featureValues(
+    it,
+    direction,
+    direction === 'dl' ? it.component.mimoDl : it.component.mimoUl,
   );
+
+const modulationValues = (direction: 'dl' | 'ul') => (it: Carriers) =>
+  featureValues(
+    it,
+    direction,
+    direction === 'dl' ? it.component.modulationDl : it.component.modulationUl,
+  );
+
+const bandwidthValues = (direction: 'dl' | 'ul') => (it: Carriers) => {
+  const { maxBwDl, maxBwUl } = it.component as ComponentNr;
+  return featureValues(it, direction, direction === 'dl' ? maxBwDl : maxBwUl);
+};
+
+const carrierCount = (direction: 'dl' | 'ul') => (it: Carriers) => [
+  carriers(it, direction),
+];
+
+function directionKinds(direction: 'dl' | 'ul'): Record<string, FilterKind> {
+  const name = direction.toUpperCase();
+  const group = direction === 'dl' ? 'Downlink' : 'Uplink';
+  const base = { group, direction } as const;
+  return {
+    [`${direction}-components`]: {
+      ...base,
+      label: `${name} components`,
+      mode: 'components',
+    },
+    [`${direction}-mimo`]: {
+      ...base,
+      scoped: true,
+      label: `${name} MIMO`,
+      hint:
+        direction === 'dl'
+          ? 'Layers of a single carrier: 4 layers need 4Rx, 6 layers need 6Rx'
+          : 'Layers of a single carrier: 2 layers need 2Tx',
+      mode: 'carrier',
+      unit: 'layers',
+      values: mimoValues(direction),
+    },
+    [`${direction}-modulation`]: {
+      ...base,
+      label: `${name} modulation`,
+      hint: 'At least one carrier must match',
+      mode: 'carrier',
+      unit: 'QAM',
+      values: modulationValues(direction),
+    },
+    [`${direction}-bw`]: {
+      ...base,
+      scoped: true,
+      nrOnly: true,
+      label: `${name} carrier BW`,
+      hint: 'Bandwidth of a single carrier',
+      mode: 'carrier',
+      unit: 'MHz',
+      typed: true,
+      values: bandwidthValues(direction),
+    },
+    [`${direction}-total-bw`]: {
+      ...base,
+      nrOnly: true,
+      label: `${name} total BW`,
+      hint: 'Sum of the bandwidths of all the NR carriers',
+      mode: 'total',
+      unit: 'MHz',
+      typed: true,
+      values: bandwidthValues(direction),
+    },
+    [`${direction}-carriers`]: {
+      ...base,
+      label: `${name} carriers`,
+      hint: 'Number of carriers, e.g. 3C counts as 2',
+      mode: 'total',
+      values: carrierCount(direction),
+    },
+    [`${direction}-streams`]: {
+      ...base,
+      label: `${name} total streams`,
+      hint: 'Sum of the layers of all the carriers',
+      mode: 'total',
+      typed: true,
+      values: mimoValues(direction),
+    },
+  };
+}
+
+export const filterKinds: Record<string, FilterKind> = {
+  ...directionKinds('dl'),
+  ...directionKinds('ul'),
+  scs: {
+    nrOnly: true,
+    label: 'SCS',
+    hint: 'At least one component with this max subcarrier spacing',
+    group: 'Other',
+    mode: 'carrier',
+    unit: 'kHz',
+    exact: true,
+    values: ({ component }) => {
+      const { maxScs } = component as ComponentNr;
+      return maxScs ? [maxScs] : [];
+    },
+  },
+};
+
+/** As in the table headers, only EN-DC needs to tell what is only for NR. */
+export function getFilterLabel(kind: string, type: ComboType) {
+  const { label, nrOnly, direction } = filterKinds[kind];
+  if (!nrOnly || type !== 'endc') return label;
+  // DL total BW -> DL NR total BW
+  return direction ? label.replace(' ', ' NR ') : `NR ${label}`;
+}
+
+const allComponents = ({ lte, nr }: ComboComponents): Carriers[] => [
+  ...lte.map((component) => ({ component, nr: false })),
+  ...nr.map((component) => ({ component, nr: true })),
+];
+
+const bandName = ({ component, nr }: Carriers) =>
+  `${nr ? 'n' : ''}${component.band}`;
+
+const isLow = ({ component: { band } }: Carriers, direction?: 'dl' | 'ul') =>
+  direction === 'ul' ? isLowBandUl(band) : isLowBand(band);
+
+/** The scopes "all" and "all-low" need the condition on every carrier. */
+const scopes: Record<
+  string,
+  {
+    label: string;
+    /** If different for the uplink */
+    labelUl?: string;
+    has: (it: Carriers, direction?: 'dl' | 'ul') => boolean;
+  }
+> = {
+  any: { label: 'any band', has: () => true },
+  all: { label: 'all bands', has: () => true },
+  fdd: {
+    label: 'any FDD/SDL',
+    labelUl: 'any FDD/SUL',
+    has: ({ component: { band }, nr }, direction) =>
+      isFddOrSdlBand(band, nr) || (direction === 'ul' && sulBands.has(band)),
+  },
+  tdd: {
+    label: 'any TDD',
+    has: ({ component, nr }) => isTddBand(component.band, nr),
+  },
+  low: {
+    label: 'any low band',
+    has: isLow,
+  },
+  'all-low': {
+    label: 'all low bands',
+    has: isLow,
+  },
+  lte: { label: 'LTE only', has: ({ nr }) => !nr },
+  nr: { label: 'NR only', has: ({ nr }) => nr },
+  fr1: {
+    label: 'FR1 only',
+    has: ({ component, nr }) => nr && !isFr2Band(component.band),
+  },
+  fr2: {
+    label: 'FR2 only',
+    has: ({ component, nr }) => nr && isFr2Band(component.band),
+  },
+};
+
+const inScope = (it: Carriers, scope: string, direction?: 'dl' | 'ul') =>
+  scopes[scope]?.has(it, direction) ?? bandName(it) === scope;
+
+export interface FilterOption {
+  value: string;
+  label: string;
+}
+
+/** The scopes and the values found in the combos. */
+export interface FilterChoices {
+  /** Values by kind, the kinds that can't be used are missing */
+  values: Record<string, string[]>;
+  /** Ids of the scopes that can match by kind, bands included */
+  scopes: Record<string, string[]>;
+}
+
+/** Return the scopes with at least one of the components. */
+function getScopes(
+  components: Carriers[],
+  collator: Intl.Collator,
+  direction?: 'dl' | 'ul',
+) {
+  const used = Object.keys(scopes).filter((id) =>
+    components.some((it) => scopes[id].has(it, direction)),
+  );
+  const both = (a: string, b: string) => used.includes(a) && used.includes(b);
+  const bands = [...new Set(components.map(bandName))].sort((a, b) =>
+    collator.compare(a.replace('n', ''), b.replace('n', '')),
+  );
+  return [
+    ...used.filter(
+      (id) =>
+        !(['lte', 'nr'].includes(id) && !both('lte', 'nr')) &&
+        !(['fr1', 'fr2'].includes(id) && !both('fr1', 'fr2')),
+    ),
+    ...bands,
+  ];
+}
+
+export function getFilterChoices(combos: ComboComponents[]): FilterChoices {
+  const collator = new Intl.Collator('en', { numeric: true });
+  const rows = combos.map(allComponents);
+  const components = rows.flat();
+
+  const values: Record<string, string[]> = {};
+  for (const [id, { mode, values: getValues }] of Object.entries(filterKinds)) {
+    const found = new Set<string>();
+    if (mode === 'carrier') {
+      components.forEach((it) =>
+        getValues!(it).forEach((v) => found.add(String(v))),
+      );
+    } else if (mode === 'total') {
+      rows.forEach((row) => found.add(String(sum(row.flatMap(getValues!)))));
+      found.delete('0');
+    }
+    if (found.size > 0 || mode === 'components') {
+      values[id] = [...found].sort(collator.compare);
+    }
+  }
+
+  const scopesByKind: Record<string, string[]> = {};
+  for (const [id, { scoped, direction, values: getValues }] of Object.entries(
+    filterKinds,
+  )) {
+    if (scoped) {
+      // E.g. LTE has no bandwidth, and some bands have no uplink
+      const known = components.filter((it) => getValues!(it).length > 0);
+      scopesByKind[id] = getScopes(known, collator, direction);
+    }
+  }
+
+  return {
+    values,
+    scopes: scopesByKind,
+  };
+}
+
+export const isBandScope = (scope: string) => !(scope in scopes);
+
+export function getScopeLabel(scope: string, direction?: 'dl' | 'ul') {
+  const { label, labelUl } = scopes[scope] ?? { label: scope };
+  return (direction === 'ul' && labelUl) || label;
+}
+
+const sum = (array: number[]) => array.reduce((acc, it) => acc + it, 0);
+
+function compare(actual: number, operator: ChipOperator, expected: number) {
+  switch (operator) {
+    case '>=':
+      return actual >= expected;
+    case '<=':
+      return actual <= expected;
+    default:
+      return actual === expected;
+  }
+}
+
+/** A filter without a value doesn't exclude anything. */
+export function isActive({ kind, value, search }: ComboFilter) {
+  switch (filterKinds[kind].mode) {
+    case 'components':
+      return search.length > 0;
+    default:
+      return value !== '';
+  }
+}
+
+function matchesFilter(combo: ComboComponents, filter: ComboFilter): boolean {
+  const { kind, operator, value, scope, search } = filter;
+  const { mode, direction, nrOnly, values } = filterKinds[kind];
+
+  if (mode === 'components') {
+    return matchesComboSearch(search, combo.lte, combo.nr);
+  }
+  const expected = Number(value);
+  const components = allComponents(combo).filter((it) =>
+    inScope(it, scope, direction),
+  );
+  const byComponent = components.map((it) => values!(it));
+
+  if (mode === 'total') {
+    const actual = byComponent.flat();
+    return actual.length > 0 && compare(sum(actual), operator, expected);
+  }
+  if (scope === 'all' || scope === 'all-low') {
+    // Skip the bands without this direction, but not the unknown values
+    const used = components.filter(
+      (it) => carriers(it, direction!) > 0 && (it.nr || !nrOnly),
+    );
+    return (
+      used.length > 0 &&
+      used.every((it) => {
+        const known = values!(it);
+        return (
+          known.length > 0 &&
+          known.every((actual) => compare(actual, operator, expected))
+        );
+      })
+    );
+  }
+  return byComponent.flat().some((it) => compare(it, operator, expected));
+}
+
+export function matchesFilters(combo: ComboComponents, filters: ComboFilter[]) {
+  return filters.every((it) => !isActive(it) || matchesFilter(combo, it));
 }

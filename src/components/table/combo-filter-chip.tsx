@@ -1,0 +1,185 @@
+import {
+  component$,
+  useId,
+  useSignal,
+  useVisibleTask$,
+  type PropFunction,
+} from '@builder.io/qwik';
+import {
+  type ComboFilter,
+  type ComboType,
+  type FilterOption,
+  type ChipOperator,
+  filterKinds,
+  getFilterLabel,
+  getScopeLabel,
+  isBandScope,
+} from '~/helpers/combo-filters';
+import { ComboSearchError, parseComboSearch } from '~/helpers/combo-search';
+import ChipSelect from './chip-select';
+import FilterChip from './filter-chip';
+
+interface Props {
+  type: ComboType;
+  filter: ComboFilter;
+  /** Values found in the table */
+  values: string[];
+  /** Scopes that can match */
+  scopes: string[];
+  onChange$: PropFunction<(changes: Partial<ComboFilter>) => void>;
+  onRemove$: PropFunction<() => void>;
+}
+
+const examples: Record<ComboType, { dl: string; ul: string }> = {
+  lteca: { dl: '1A+3C', ul: '1A+3A' },
+  endc: { dl: '3A+n78A', ul: '3A+n78A2' },
+  nrca: { dl: '28A+78C', ul: '28A+78A2' },
+  nrdc: { dl: '78A+258I', ul: '78A+258A' },
+};
+
+const componentHints: Record<ComboType, string> = {
+  lteca: '3A4 = class A, 4+ layers. 3*4 = any class',
+  endc: 'n78A4:100 = NR class A, 4+ layers, 100+ MHz. * = any class',
+  nrca: '78A4:100 = class A, 4+ layers, 100+ MHz. * = any class',
+  nrdc: '78A4:100 = class A, 4+ layers, 100+ MHz. * = any class',
+};
+
+const operators: { value: ChipOperator; label: string }[] = [
+  { value: '>=', label: '≥' },
+  { value: '=', label: '=' },
+  { value: '<=', label: '≤' },
+];
+
+/** The values of the log can change, keep the selected one anyway. */
+function withSelected(values: string[], selected: string) {
+  return selected === '' || values.includes(selected)
+    ? values
+    : [...values, selected];
+}
+
+const toOption = (value: string): FilterOption => ({ value, label: value });
+
+export default component$((props: Props) => {
+  const { type, filter, onChange$, onRemove$ } = props;
+  const kind = filterKinds[filter.kind];
+  const label = getFilterLabel(filter.kind, type);
+  const { mode, unit, typed, direction, scoped, exact } = kind;
+  const randId = useId();
+  const id = `combo-filter-${randId}`;
+  const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const hint = mode === 'components' ? componentHints[type] : kind.hint;
+  const error = useSignal<string | undefined>();
+  const input = useSignal<HTMLInputElement>();
+
+  // The chip has just been added, let the user type
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(() => input.value?.focus());
+
+  if (mode === 'components') {
+    return (
+      <FilterChip
+        label={label}
+        controlId={id}
+        error={error.value}
+        errorId={errorId}
+        hint={hint}
+        hintId={hintId}
+        onRemove$={onRemove$}
+      >
+        <input
+          ref={input}
+          id={id}
+          type="text"
+          autocomplete="off"
+          placeholder={`e.g. ${examples[type][direction!]}`}
+          aria-invalid={error.value !== undefined}
+          aria-describedby={error.value !== undefined ? errorId : hintId}
+          class="w-48 min-w-0 appearance-none bg-transparent py-1 placeholder:text-gray-400 focus:outline-hidden"
+          onInput$={(_, element) => {
+            try {
+              const search = parseComboSearch(element.value, type, direction);
+              error.value = undefined;
+              onChange$({ search });
+            } catch (err) {
+              // Keep the previous search while the text is incomplete
+              if (!(err instanceof ComboSearchError)) throw err;
+            }
+          }}
+          onChange$={(_, element) => {
+            try {
+              parseComboSearch(element.value, type, direction);
+            } catch (err) {
+              if (!(err instanceof ComboSearchError)) throw err;
+              error.value = err.message;
+              // Don't filter by a text that is no longer there
+              onChange$({ search: [] });
+            }
+          }}
+        />
+      </FilterChip>
+    );
+  }
+
+  const scopeOptions = withSelected(props.scopes, filter.scope).map(
+    (value) => ({
+      value,
+      // As in the table, only EN-DC needs to mark the NR bands
+      label:
+        type !== 'endc' && isBandScope(value)
+          ? value.replace('n', '')
+          : getScopeLabel(value, direction),
+    }),
+  );
+
+  return (
+    <FilterChip
+      label={label}
+      controlId={id}
+      hint={hint}
+      hintId={hintId}
+      onRemove$={onRemove$}
+    >
+      {!exact && (
+        <ChipSelect
+          label={`${label} comparison`}
+          options={operators}
+          selected={filter.operator}
+          onChange$={(value) => onChange$({ operator: value as ChipOperator })}
+        />
+      )}
+      {typed ? (
+        <input
+          ref={input}
+          id={id}
+          type="number"
+          aria-describedby={hintId}
+          min="0"
+          placeholder={props.values.at(-1)}
+          class="w-14 min-w-0 [appearance:textfield] bg-transparent py-1 placeholder:text-gray-400 focus:outline-hidden [&::-webkit-inner-spin-button]:appearance-none"
+          onInput$={(_, element) => onChange$({ value: element.value })}
+        />
+      ) : (
+        <ChipSelect
+          id={id}
+          options={withSelected(props.values, filter.value).map(toOption)}
+          selected={filter.value}
+          onChange$={(value) => onChange$({ value })}
+        />
+      )}
+      {unit && <span>{unit}</span>}
+      {scoped && (
+        <>
+          <span class="text-gray-500">on</span>
+          <ChipSelect
+            label={`${label} bands`}
+            options={scopeOptions.filter((it) => !isBandScope(it.value))}
+            bands={scopeOptions.filter((it) => isBandScope(it.value))}
+            selected={filter.scope}
+            onChange$={(value) => onChange$({ scope: value })}
+          />
+        </>
+      )}
+    </FilterChip>
+  );
+});

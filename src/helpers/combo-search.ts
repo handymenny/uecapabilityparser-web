@@ -20,7 +20,8 @@ interface ComponentSpec {
 export interface SearchComponent {
   band: number;
   nr: boolean;
-  dl: ComponentSpec;
+  /** At least one direction is set */
+  dl?: ComponentSpec;
   ul?: ComponentSpec;
 }
 
@@ -130,13 +131,15 @@ function parseComponent(input: string, type: ComboType): SearchComponent {
 
 /**
  * Parse a combo like "1A4+3C44A+n78C44:100_60|A2:100". Layers and bandwidths are
- * optional, and a band alone or with * matches any class, like "78*4:100". NR
- * bands need the prefix only in EN-DC.
+ * optional, and a band alone or with * matches any class, like "78*4:100". For
+ * the uplink, the components have only one class, like "1A+n78A2". NR bands need
+ * the prefix only in EN-DC.
  * Throw ComboSearchError if it's invalid.
  */
 export function parseComboSearch(
   input: string,
   type: ComboType,
+  direction: 'dl' | 'ul' = 'dl',
 ): SearchComponent[] {
   const text = input.replace(/\s/g, '').toUpperCase();
   if (text === '') {
@@ -146,6 +149,12 @@ export function parseComboSearch(
 
   if (type === 'lteca' && components.some((it) => it.nr)) {
     throw new ComboSearchError('LTE CA combos have only LTE bands');
+  }
+  if (direction === 'ul') {
+    if (components.some((it) => it.ul)) {
+      throw new ComboSearchError('Use only the uplink class, e.g. 1A');
+    }
+    return components.map(({ dl, ...others }) => ({ ...others, ul: dl }));
   }
   return components;
 }
@@ -185,7 +194,8 @@ function matchesComponent(search: SearchComponent, component: Component) {
   const { maxBwDl, maxBwUl } = component as ComponentNr;
   const { bwClassDl, bwClassUl, mimoDl, mimoUl } = component;
   return (
-    matchesDirection(search, search.dl, bwClassDl, mimoDl, maxBwDl) &&
+    (search.dl === undefined ||
+      matchesDirection(search, search.dl, bwClassDl, mimoDl, maxBwDl)) &&
     (search.ul === undefined ||
       matchesDirection(search, search.ul, bwClassUl, mimoUl, maxBwUl))
   );
