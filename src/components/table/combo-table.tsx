@@ -9,14 +9,11 @@ import Pagination from './pagination';
 import ComboFilters from './combo-filters';
 import {
   type ComboComponents,
-  type ComboCriteria,
+  type ComboFilter,
   type ComboType,
-  isFiltering,
-  matchesCriteria,
+  isActive,
+  matchesFilters,
 } from '~/helpers/combo-filters';
-import type { BandwidthCriterion } from '~/helpers/bandwidth-filter';
-import type { SearchComponent } from '~/helpers/combo-search';
-import type { LowBand4RxMode } from '~/helpers/low-band-4rx';
 import {
   type TableHeader,
   type TableSort,
@@ -49,23 +46,16 @@ export default component$((props: Props) => {
 
   const columnsIds = [...data.keys()];
   const filters = useStore<string[]>(columnsIds.map(() => ''));
-  const lowBand4Rx = useSignal<LowBand4RxMode>('off');
-  const bandwidths = useSignal<BandwidthCriterion[]>([]);
-  const search = useSignal<SearchComponent[]>([]);
+  const comboFilters = useSignal<ComboFilter[]>([]);
   const validIds = useComputed$(() => {
     const filterArray = filters;
     // Not the data of the first render, it changes with the log
     const data = props.data;
-    const criteria: ComboCriteria = {
-      lowBand4Rx: lowBand4Rx.value,
-      bandwidths: bandwidths.value,
-      search: search.value,
-    };
-    const filtering = isFiltering(criteria);
+    const activeFilters = comboFilters.value.filter(isActive);
     const validIds = [...data[0].keys()].map((rowId) => {
-      if (filtering) {
+      if (activeFilters.length > 0) {
         const combo = props.components?.[rowId];
-        if (!combo || !matchesCriteria(combo, criteria)) return;
+        if (!combo || !matchesFilters(combo, activeFilters)) return;
       }
       const res = columnsIds.every((colId) => {
         const valueToSearch = filterArray[colId];
@@ -127,33 +117,24 @@ export default component$((props: Props) => {
 
   // Key of the filter inputs, it changes to empty them
   const clearCount = useSignal(0);
+  // Combo tables filter by chips, the other tables have inputs in the headers
+  const hasChips = Boolean(!noSearch && props.comboType && props.components);
   const clearFilters = $(() => {
     filters.fill('');
-    lowBand4Rx.value = 'off';
-    bandwidths.value = [];
-    search.value = [];
+    comboFilters.value = [];
     clearCount.value++;
   });
   const filtersActive =
-    isFiltering({
-      lowBand4Rx: lowBand4Rx.value,
-      bandwidths: bandwidths.value,
-      search: search.value,
-    }) || filters.some((it) => it !== '');
+    comboFilters.value.some(isActive) || filters.some((it) => it !== '');
 
   const table = (
     <>
-      {!noSearch && props.comboType && props.components && (
-        <div class="flex max-w-full flex-wrap items-start gap-x-5">
-          <ComboFilters
-            key={clearCount.value}
-            type={props.comboType}
-            combos={props.components}
-            lowBand4Rx={lowBand4Rx}
-            bandwidths={bandwidths}
-            search={search}
-          />
-        </div>
+      {hasChips && (
+        <ComboFilters
+          type={props.comboType!}
+          combos={props.components!}
+          filters={comboFilters}
+        />
       )}
       <div class="flex max-w-full flex-wrap items-center justify-around gap-x-5 sm:justify-end">
         {filtersActive && (
@@ -230,9 +211,10 @@ export default component$((props: Props) => {
                             : '↑'}
                       </span>
                     </button>
-                    {!noSearch && (
+                    {!noSearch && !hasChips && (
                       <input
                         key={clearCount.value}
+                        aria-label={`Filter ${header.title}`}
                         onKeyUp$={(_, ex) => {
                           filters[columnIndex] = ex.value
                             .replace(/\s/g, '')

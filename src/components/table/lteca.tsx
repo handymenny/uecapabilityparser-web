@@ -63,7 +63,11 @@ export default component$((props: Props) => {
       pagination={!noPagination && combos && combos.length > 25}
       noSearch={noSearch}
       comboType="lteca"
-      components={combos.map((it) => ({ lte: it.components, nr: [] }))}
+      components={combos.map((it) => ({
+        lte: it.components,
+        nr: [],
+        bcs: { BCS: it.bcs },
+      }))}
     />
   );
 });

@@ -139,22 +139,22 @@ export default component$(({ capabilities, inputs }: Props) => {
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
-          <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
+          <div class="w-full text-sm">
             <Lteca combos={capabilities?.lteca} title="LTE CA Combos" />
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
-          <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
+          <div class="w-full text-sm">
             <Endc combos={capabilities?.endc} title="EN-DC Combos" />
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
-          <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
+          <div class="w-full text-sm">
             <Nrca combos={capabilities?.nrca} title="NR CA Combos" />
           </div>
         </div>
         <div class="mx-auto w-full max-w-7xl overflow-x-auto">
-          <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
+          <div class="w-full text-sm">
             <Nrdc combos={capabilities?.nrdc} title="NR DC Combos" />
           </div>
         </div>

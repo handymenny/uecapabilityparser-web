@@ -80,7 +80,12 @@ export default component$((props: Props) => {
       data={data}
       pagination={combos && combos.length > 25}
       comboType="nrca"
-      components={combos.map((it) => ({ lte: [], nr: it.components }))}
+      components={combos.map((it) => ({
+        lte: [],
+        nr: it.components,
+        bcs: { BCS: it.bcs },
+        ulTxSwitchConfigs: it.ulTxSwitchConfigs,
+      }))}
     />
   );
 });
