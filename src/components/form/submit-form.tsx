@@ -12,45 +12,17 @@ import { getFormWarnings } from '~/helpers/input-warning';
 import { getSupportedLogTypeOptions } from '~/helpers/logtypes';
 import ConfirmWarnings from '../modal/confirm-warnings';
 import { AlertException } from '~/helpers/alert';
-import AnnoyingMessage from '../modal/annoying-message';
-import { isPowerOfBase, scoreDescription } from '~/helpers/quality';
 
 export default component$(() => {
-  const annoyingAlertBase = import.meta.env.PUBLIC_ANNOYING_ALERT_EXP_BASE ?? 0;
-  const annoyingAlertTimer = import.meta.env.PUBLIC_ANNOYING_ALERT_TIMER ?? 0;
-  const annoyingAlertThreshold =
-    import.meta.env.PUBLIC_ANNOYING_ALERT_THRESHOLD ?? 0;
   const resultData = useSignal<Capabilities[] | undefined>(undefined);
   const resultGroupDescription = useSignal<string | undefined>(undefined);
   const submitting = useSignal(false);
   const count = useSignal(1);
   const supportedLogTypes = useSignal<LogType[]>([]);
-  const showAnnoyingAlert = useSignal(false);
   const formRef = useSignal<HTMLFormElement>();
   const checking = useSignal(false);
   const showWarnings = useSignal(false);
   const warnings = useSignal<string[]>([]);
-
-  const showAnnoyingAlertFun = $((description?: string) => {
-    const counter = localStorage.getItem('parsedCapabilitiesCounter') ?? '0';
-    let counterInt = parseInt(counter);
-    if (isNaN(counterInt)) counterInt = 0;
-    counterInt++;
-    localStorage.setItem('parsedCapabilitiesCounter', counterInt.toString());
-
-    setTimeout(() => {
-      const scoreBelowThreshold =
-        scoreDescription(description ?? '') < annoyingAlertThreshold;
-      const counterTrigger =
-        counterInt > 1 && isPowerOfBase(counterInt, annoyingAlertBase);
-      if (scoreBelowThreshold || counterTrigger) {
-        if (scoreBelowThreshold) {
-          console.warn("Bad quality description... Let's annoy the user!");
-        }
-        showAnnoyingAlert.value = true;
-      }
-    }, annoyingAlertTimer);
-  });
 
   const submitFun = $(async (form: HTMLFormElement) => {
     if (submitting.value) return;
@@ -80,10 +52,6 @@ export default component$(() => {
           },
           { once: true },
         );
-
-        if (!!annoyingAlertBase || !!annoyingAlertThreshold) {
-          showAnnoyingAlertFun(groupDescription);
-        }
       }
 
       submitting.value = false;
@@ -198,9 +166,6 @@ export default component$(() => {
           if (formRef.value) await submitFun(formRef.value);
         }}
       />
-      {(!!annoyingAlertBase || !!annoyingAlertThreshold) && (
-        <AnnoyingMessage show={showAnnoyingAlert} />
-      )}
     </>
   );
 });
