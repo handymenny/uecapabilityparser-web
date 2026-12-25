@@ -51,6 +51,11 @@ export default component$((props: Props) => {
           : it converts them to PCAP and can also reduce the size of large logs.
         </p>
       )}
+      {type.value === 'N' && (
+        <p class="mt-2 text-sm text-gray-600">
+          For Efira, upload the real UE capability, not the preprocessed one.
+        </p>
+      )}
       <TextInput
         label="Description"
         placeholder="Enter a description. The description will be saved if store is enabled"

@@ -15,8 +15,7 @@ const tooBigError = `Input data too big for this instance.<br> You can use ${pre
 const noLogError = 'No log attached.';
 const multiOutputNotSupportedError =
   'Uploading multiple logs is not supported when one of them is a PCAP or Diag Log.<br>Please upload them separately.';
-const parseError =
-  "Parsing failed. The input is invalid or doesn't contain valid data.";
+const parseError = `Parsing failed. The input is invalid, empty, not supported or contains no capabilities.<br>Check the log type and the file.<br>If you think this is wrong, or you want support for this format, [open an issue on GitHub](${import.meta.env.PUBLIC_NEW_ISSUE_URL}).`;
 
 const hexToUint8Array = (hex: string) => {
   const cleanString = hex.replace(/\s|0x|,|;/g, '').toUpperCase();

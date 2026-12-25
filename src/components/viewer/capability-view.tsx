@@ -13,6 +13,7 @@ import Filters from '../table/filters';
 import MetadataTable from '../table/metadata-table';
 import { Endpoints } from '~/helpers/endpoints';
 import { AlertException } from '~/helpers/alert';
+import { hasData } from '~/helpers/features';
 
 interface Props {
   capabilities: Capabilities;
@@ -78,6 +79,28 @@ export default component$(({ capabilities, inputs }: Props) => {
   return (
     <>
       <div class={'flex flex-1 flex-col'}>
+        {capabilities && !hasData(capabilities) && (
+          <div
+            role="status"
+            class="mx-auto mb-4 w-full max-w-7xl rounded border border-gray-300 bg-white p-4"
+          >
+            <p class="font-bold">No capabilities found</p>
+            <p>
+              The input may be invalid, empty or not supported. Check the log
+              type and the file. If you think this is wrong, or you want support
+              for this format,{' '}
+              <a
+                class="underline"
+                href={import.meta.env.PUBLIC_NEW_ISSUE_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                open an issue on GitHub
+              </a>
+              .
+            </p>
+          </div>
+        )}
         <div
           class={
             'mx-auto grid w-full max-w-7xl grid-cols-3 gap-x-5 gap-y-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7'

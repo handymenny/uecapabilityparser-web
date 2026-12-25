@@ -417,3 +417,21 @@ export function getFeatures(capabilities: Capabilities): FeatureGroup[] {
 
   return groups.filter((it) => it.features.length > 0);
 }
+
+/** False if the input was parsed, but nothing was found in it */
+export const hasData = (cap: Capabilities) =>
+  !!cap.lteCategoryDl ||
+  !!cap.lteCategoryUl ||
+  [
+    cap.lteca,
+    cap.lteBands,
+    cap.nrNsaBandsEutra,
+    cap.nrSaBandsEutra,
+    cap.nrBands,
+    cap.altTbsIndexes,
+    cap.endc,
+    cap.nrca,
+    cap.nrdc,
+    cap.ueCapFilters,
+    cap.ratCapabilities,
+  ].some((it) => !!it?.length);
