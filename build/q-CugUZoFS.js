@@ -1,0 +1,1 @@
+import{F as s}from"./q-BcN99kY3.js";import{z as t,H as a,R as n,I as i}from"./q-DcufG71d.js";const u=l=>l.filters===void 0?t(a,null,3,"VY_0"):n("details",null,{open:!1},[n("summary",null,{class:"mt-10 text-xl font-bold"},i(e=>e.title,[l]),3,null),l.filters.map((e,r)=>t(s,{filter:e},3,r))],1,"VY_1");export{u as s_8UCveneOcvc};
