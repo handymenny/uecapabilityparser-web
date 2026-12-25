@@ -6,8 +6,14 @@ import type {
 } from '~/@types/uecapabilityparser';
 import { type SearchComponent, matchesComboSearch } from './combo-search';
 import { bwClassCCs, perCarrier } from './combos';
-import { isFddOrSdlBand, isFr2Band, isTddBand, sulBands } from './duplex';
-import { isLowBand, isLowBandUl } from './low-band-4rx';
+import {
+  isFddOrSdlBand,
+  isFr2Band,
+  isLowBand,
+  isLowBandUl,
+  isTddBand,
+  sulBands,
+} from './band-types';
 
 export type ComboType = 'lteca' | 'endc' | 'nrca' | 'nrdc';
 
