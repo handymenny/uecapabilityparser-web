@@ -249,6 +249,20 @@ export function getFilterLabel(kind: string, type: ComboType) {
   return direction ? label.replace(' ', ' NR ') : `NR ${label}`;
 }
 
+/** The label without the direction, that is chosen in the chip. */
+export function getShortLabel(kind: string, type: ComboType) {
+  const label = getFilterLabel(kind, type).replace(/^(DL|UL) /, '');
+  return label[0].toUpperCase() + label.slice(1);
+}
+
+/** The kinds that differ from this one only by direction, itself included. */
+export function getDirectionKinds(kind: string) {
+  const { direction } = filterKinds[kind];
+  if (!direction) return [];
+  const name = kind.slice(direction.length);
+  return [`dl${name}`, `ul${name}`];
+}
+
 /** Return the values of each UL Tx switching config of the combo. */
 function txSwitchConfigs({ nr, ulTxSwitchConfigs = [] }: ComboComponents) {
   const pair = nr

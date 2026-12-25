@@ -16,6 +16,7 @@ import {
   filterKinds,
   getFilterLabel,
   getScopeLabel,
+  getShortLabel,
   isBandScope,
 } from '~/helpers/combo-filters';
 import { ComboSearchError, parseComboSearch } from '~/helpers/combo-search';
@@ -31,6 +32,8 @@ interface Props {
   /** Scopes that can match */
   scopes: string[];
   txSwitch: FilterChoices['txSwitch'];
+  /** The kinds of the directions that can be chosen */
+  directionKinds: string[];
   onChange$: PropFunction<(changes: Partial<ComboFilter>) => void>;
   onRemove$: PropFunction<() => void>;
 }
@@ -94,10 +97,38 @@ export default component$((props: Props) => {
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(() => input.value?.focus());
 
+  const shortLabel = getShortLabel(filter.kind, type);
+  const directionSelect = direction && (
+    <ChipSelect
+      label={`${shortLabel} direction`}
+      options={withSelected(props.directionKinds, filter.kind).map((value) => ({
+        value,
+        label: filterKinds[value].direction!.toUpperCase(),
+      }))}
+      selected={filter.kind}
+      onChange$={(value) => {
+        if (mode !== 'components') return onChange$({ kind: value });
+        // The same text, searched in the other direction
+        const { direction } = filterKinds[value];
+        try {
+          const text = input.value?.value ?? '';
+          const search = parseComboSearch(text, type, direction);
+          error.value = undefined;
+          onChange$({ kind: value, search });
+        } catch (err) {
+          if (!(err instanceof ComboSearchError)) throw err;
+          error.value = err.message;
+          onChange$({ kind: value, search: [] });
+        }
+      }}
+    />
+  );
+
   if (mode === 'components') {
     return (
       <FilterChip
-        label={label}
+        label={shortLabel}
+        fullLabel={label}
         controlId={id}
         error={error.value}
         errorId={errorId}
@@ -105,6 +136,7 @@ export default component$((props: Props) => {
         hintId={hintId}
         onRemove$={onRemove$}
       >
+        {directionSelect}
         <input
           ref={input}
           id={id}
@@ -228,12 +260,14 @@ export default component$((props: Props) => {
 
   return (
     <FilterChip
-      label={label}
+      label={direction ? shortLabel : label}
+      fullLabel={label}
       controlId={id}
       hint={hint}
       hintId={hintId}
       onRemove$={onRemove$}
     >
+      {directionSelect}
       {!exact && (
         <ChipSelect
           label={`${label} comparison`}
