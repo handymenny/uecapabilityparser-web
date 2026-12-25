@@ -76,20 +76,6 @@ export default component$((props: Props) => {
           isDetectedType.value = false;
         }}
       />
-      {prefix === '0-' && options.some((it) => it.value === 'P') && (
-        <p class="mt-2 text-sm text-gray-600">
-          PCAPNG captures and some baseband traces are supported through{' '}
-          <a
-            class="underline"
-            href={import.meta.env.PUBLIC_PREPROCESSOR_URL}
-            target="_blank"
-            rel="noreferrer"
-          >
-            preprocessor
-          </a>
-          : it converts them to PCAP and can also reduce the size of large logs.
-        </p>
-      )}
       {type.value === 'N' && (
         <p class="mt-2 text-sm text-gray-600">
           For Efira, upload the real UE capability, not the preprocessed one.
