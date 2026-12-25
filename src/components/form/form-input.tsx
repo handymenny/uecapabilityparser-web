@@ -96,11 +96,6 @@ export default component$((props: Props) => {
           isDetectedType.value = false;
         }}
       />
-      {type.value === 'N' && (
-        <p class="mt-2 text-sm text-gray-600">
-          For Efira, upload the real UE capability, not the preprocessed one.
-        </p>
-      )}
       {isDetectedType.value && (
         <p
           role="status"
