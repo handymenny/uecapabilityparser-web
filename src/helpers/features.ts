@@ -17,6 +17,8 @@ export interface Feature {
   label: string;
   /** One for each line, empty if not supported */
   values: string[];
+  /** True if numbers without the "n" prefix are LTE bands */
+  lteBands?: boolean;
 }
 
 export interface FeatureGroup {
@@ -189,6 +191,13 @@ function uplinkTxSwitching(combos: ComboNr[]): string[] {
 }
 
 /**
+ * Split a value so that the band names, with their bandwidth class if any, are
+ * at the odd indexes.
+ */
+export const splitBands = (value: string, lteBands = false) =>
+  value.split(lteBands ? /(n?\d+[A-Z]?)/ : /\b(n\d+[A-Z]?)\b/);
+
+/**
  * Summarize the capabilities. Features that can't be known from the log, and rare
  * ones that aren't supported, are not returned.
  */
@@ -239,6 +248,13 @@ export function getFeatures(capabilities: Capabilities): FeatureGroup[] {
       label,
       ...values,
     );
+  /** Mark the last added feature, if it's the given one. */
+  const hasLteBands = (label: string) => {
+    const feature = groups[groups.length - 1].features.at(-1);
+    if (feature?.label === label) {
+      feature.lteBands = true;
+    }
+  };
   const addSegmentation = (it?: IRatCapabilities) => {
     const supported = it?.ueCapSegmentationSupported === true;
     // If it's missing in release 16, the support is unknown
@@ -272,7 +288,9 @@ export function getFeatures(capabilities: Capabilities): FeatureGroup[] {
   addIfFound('Max DL MIMO layers', layersDl(lteCombos, false));
   addIfFound('Max modulation', modulationDlUl(lte));
   add(lte.some(lowBandMimoDlKnown), '4Rx on low bands', lowBands4Rx(lte));
+  hasLteBands('4Rx on low bands');
   add(lte.length > 0, 'CA of low bands', lowBandPairs(lteCombos, ''));
+  hasLteBands('CA of low bands');
   addIfFound(
     'Alternative TBS indexes',
     capabilities.altTbsIndexes?.join(', ').replace('33b', '33b/256qam+') ||
@@ -310,6 +328,8 @@ export function getFeatures(capabilities: Capabilities): FeatureGroup[] {
       ),
     ),
   );
+
+  hasLteBands('LTE + NR low band primary cell');
 
   addGroup('NR');
   addIfFound('RRC release', nrRat?.release?.toString());
