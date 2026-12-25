@@ -2,6 +2,7 @@ import axios from 'axios';
 
 const wordsUrl = import.meta.env.PUBLIC_DESCRIPTION_WORDS_URL as string;
 const maxLength = Number(import.meta.env.PUBLIC_MAX_DESCRIPTION_LENGTH ?? 0);
+const minScore = Number(import.meta.env.PUBLIC_DESCRIPTION_HINT_THRESHOLD ?? 0);
 
 /** Lowercase without accents */
 const normalize = (text: string) =>
@@ -9,7 +10,7 @@ const normalize = (text: string) =>
 
 let wordTypes: Promise<Map<string, string>> | undefined;
 
-/** Word to type, e.g. blocked. Empty if it can't be loaded */
+/** Word to type: blocked, generic or sequence. Empty if it can't be loaded */
 const getWordTypes = () =>
   (wordTypes ??= (
     wordsUrl ? axios.get<string>(wordsUrl, { timeout: 5000 }) : Promise.reject()
@@ -21,10 +22,10 @@ const getWordTypes = () =>
         new Map(lines.map((it) => it.trim().split(' ') as [string, string])),
     ));
 
-/** An error prevents the submit */
+/** An error prevents the submit, a hint asks for a better description */
 export async function checkDescription(
   description: string,
-): Promise<{ error?: string }> {
+): Promise<{ error?: string; hint?: string }> {
   const text = description.trim();
   // Fewer digits can be an IMEI or a build number
   if (/^[\da-f]{64,}$/i.test(text.replace(/0x|[\s,;:-]/gi, ''))) {
@@ -46,7 +47,16 @@ export async function checkDescription(
     return { error: "This description isn't allowed" };
   }
 
-  return {};
+  const sequences = [...types.keys()].filter((it) => typeOf(it) === 'sequence');
+  const score = words
+    .filter((it) => typeOf(it) !== 'generic')
+    .filter((it) => it.length < 3 || !sequences.some((seq) => seq.includes(it)))
+    .reduce((sum, it) => sum + scoreWord(it), 0);
+  return score < minScore
+    ? {
+        hint: 'Can you describe the log better? E.g. device model, firmware version, carrier',
+      }
+    : {};
 }
 
 const letters: Record<string, string> = {
@@ -67,6 +77,17 @@ function variants(word: string) {
     .filter((it) => it.length > 4 && /\d\p{L}/u.test(it))
     .map((it) => it.replace(/\d/g, (digit) => letters[digit] ?? digit));
   return [...words, ...swapped];
+}
+
+/** A model or two words usually get 3 or more, e.g. "S23" or "Pixel 8" */
+function scoreWord(word: string) {
+  if (/^\p{N}+$/u.test(word)) return 1;
+  if (/\p{N}/u.test(word)) return 3;
+  // Repeated, e.g. aaaa or asdasdas
+  if (/^(.{1,3})(.{0,2})(?:\1\2)+\1?$/u.test(word)) return 0;
+  // Chinese and Japanese have no spaces between the words
+  if (/[\p{sc=Han}\p{sc=Hira}\p{sc=Kana}]/u.test(word)) return word.length;
+  return Math.min(word.length - 1, 2);
 }
 
 /** Empty the stored descriptions that the form would reject */

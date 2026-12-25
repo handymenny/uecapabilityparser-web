@@ -1,1 +1,4 @@
 badword blocked
+test generic
+phone generic
+qwertyuiop sequence

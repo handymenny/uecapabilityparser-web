@@ -10,6 +10,8 @@ interface Props {
   hidden?: boolean;
   /** Shown under the field */
   error?: string;
+  /** Shown under the field, it isn't an error */
+  hint?: string;
   onText$?: PropFunction<(value: string) => void>;
 }
 
@@ -34,6 +36,14 @@ export default component$((props: Props) => {
         disabled={disabled}
         onInput$={(_, currentTarget) => onText$?.(currentTarget.value)}
       />
+      {props.hint && (
+        <p
+          role="status"
+          class="mt-2 border-2 border-solid border-yellow-500 bg-yellow-50 p-2 text-sm"
+        >
+          {props.hint}
+        </p>
+      )}
       {props.error && (
         <p
           role="alert"
