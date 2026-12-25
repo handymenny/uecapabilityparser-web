@@ -1,6 +1,6 @@
 import { component$ } from '@builder.io/qwik';
 import type { Capabilities } from '~/@types/uecapabilityparser';
-import { getFeatures } from '~/helpers/features';
+import { getFeatures, splitBands } from '~/helpers/features';
 
 interface Props {
   capabilities?: Capabilities;
@@ -27,7 +27,7 @@ export default component$(({ capabilities, title }: Props) => {
           </summary>
           <table class="w-full table-auto border-collapse border border-gray-500 text-left">
             <tbody class="align-text-top">
-              {group.features.map(({ label, values }) => (
+              {group.features.map(({ label, values, lteBands }) => (
                 <tr key={label}>
                   <th class="w-2/5 border-collapse border border-gray-500 p-1.5 sm:w-72">
                     {label}
@@ -40,7 +40,19 @@ export default component$(({ capabilities, title }: Props) => {
                   >
                     {values.length === 0
                       ? 'Not supported'
-                      : values.map((it) => <div key={it}>{it}</div>)}
+                      : values.map((value) => (
+                          <div key={value}>
+                            {splitBands(value, lteBands).map((part, i) =>
+                              i % 2 === 0 ? (
+                                part
+                              ) : (
+                                <span key={i} class={`B${part.match(/\d+/)}`}>
+                                  {part}
+                                </span>
+                              ),
+                            )}
+                          </div>
+                        ))}
                   </td>
                 </tr>
               ))}
