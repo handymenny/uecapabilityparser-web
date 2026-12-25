@@ -1,1 +1,0 @@
-import{_ as e}from"./q-BKZ00VYc.js";import{s as a,F as i}from"./q-DcufG71d.js";const s=a(i(()=>e(()=>import("./q-064pIhxf.js").then(t=>t.i),[]),"s_xYL1qOwPyDI")),_={title:"UE Capability Parser Web",meta:[{name:"description",content:"UE Capability Parser Web"}]};export{s as default,_ as head};
