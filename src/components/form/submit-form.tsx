@@ -13,7 +13,16 @@ import { getSupportedLogTypeOptions } from '~/helpers/logtypes';
 import ConfirmWarnings from '../modal/confirm-warnings';
 import { AlertException } from '~/helpers/alert';
 import AnnoyingMessage from '../modal/annoying-message';
-import { isPowerOfBase, scoreDescription } from '~/helpers/quality';
+import { getDescriptionError, scoreDescription } from '~/helpers/description';
+
+const isPowerOfBase = (num: number, base: number): boolean => {
+  if (num <= 0 || base <= 1) return false;
+  const lnBase = Math.log(base);
+  const log = Math.log(num) / lnBase;
+  const rounded = Math.round(log);
+
+  return num == Math.pow(base, rounded);
+};
 
 export default component$(() => {
   const annoyingAlertBase = import.meta.env.PUBLIC_ANNOYING_ALERT_EXP_BASE ?? 0;
@@ -98,6 +107,16 @@ export default component$(() => {
   const checkAndSubmit = $(async (_: any, form: HTMLFormElement) => {
     // Already submitted, e.g. with a double click
     if (checking.value) return;
+    // Checked before the warnings, as it can't be submitted anyway
+    const formData = new FormData(form);
+    for (let index = 0; index < count.value; index++) {
+      const description = formData.get(`${index}-description`) as string;
+      const error = getDescriptionError(description);
+      if (error) {
+        const prefix = count.value > 1 ? `Log ${index + 1}: ` : '';
+        throw new AlertException(prefix + error);
+      }
+    }
     checking.value = true;
     const supportedTypes = getSupportedLogTypeOptions(
       supportedLogTypes.value,

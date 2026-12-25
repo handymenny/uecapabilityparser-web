@@ -1,3 +1,23 @@
+/** Fewer digits can be an IMEI or a build number */
+const MIN_HEXDUMP_DIGITS = 64;
+
+const logError = 'This looks like a log, paste it in the box below';
+
+/** Why the description can't be submitted, undefined if it's fine */
+export function getDescriptionError(description: string) {
+  const text = description.trim();
+  const digits = text.replace(/0x|[\s,;:-]/gi, '');
+  if (digits.length >= MIN_HEXDUMP_DIGITS && /^[\da-f]+$/i.test(digits)) {
+    return logError;
+  }
+
+  const maxLength = Number(import.meta.env.PUBLIC_MAX_DESCRIPTION_LENGTH ?? 0);
+  if (maxLength > 0 && text.length > maxLength) {
+    return `The description is too long, the limit is ${maxLength} characters`;
+  }
+  return undefined;
+}
+
 export function scoreDescription(description: string): number {
   const stats = getStats(description);
   const boostCjk = 3;
@@ -80,12 +100,3 @@ function cleanTextDescription(description: string) {
   }
   return cleanDescription;
 }
-
-export const isPowerOfBase = (num: number, base: number): boolean => {
-  if (num <= 0 || base <= 1) return false;
-  const lnBase = Math.log(base);
-  const log = Math.log(num) / lnBase;
-  const rounded = Math.round(log);
-
-  return num == Math.pow(base, rounded);
-};
