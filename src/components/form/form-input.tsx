@@ -16,7 +16,6 @@ import {
 import { detectInputs, READ_SIZE, type Detection } from '~/helpers/input-type';
 import { getInputWarning } from '~/helpers/input-warning';
 import { markdownToHtml } from '~/helpers/alert';
-import { getDescriptionError, getDescriptionHint } from '~/helpers/description';
 
 interface Props {
   submitting: Signal<boolean>;
@@ -28,10 +27,6 @@ export default component$((props: Props) => {
   const prefix = props.prefix;
   const submitting = props.submitting;
   const type = useSignal(autoType);
-  const descriptionError = useSignal<string>();
-  const descriptionHint = useSignal<string>();
-  const hintTimer = useSignal<number>();
-  const lastDescription = useSignal('');
   const supLogs = props.supportedLogs ?? [];
   const options = getSupportedLogTypeOptions(supLogs);
   const supportedTypes = options.map((it) => it.value);
@@ -100,24 +95,8 @@ export default component$((props: Props) => {
       )}
       <TextInput
         label="Description"
-        placeholder="E.g. device model, firmware version, carrier"
+        placeholder="Enter a description. The description will be saved if store is enabled"
         name={`${prefix}description`}
-        error={descriptionError.value}
-        hint={descriptionHint.value}
-        onText$={async (text) => {
-          lastDescription.value = text;
-          descriptionHint.value = undefined;
-          // Wait for the end of the typing
-          window.clearTimeout(hintTimer.value);
-          hintTimer.value = window.setTimeout(async () => {
-            const hint = await getDescriptionHint(text);
-            if (text === lastDescription.value) descriptionHint.value = hint;
-          }, 1500);
-
-          const error = await getDescriptionError(text);
-          // The text can change in the meantime
-          if (text === lastDescription.value) descriptionError.value = error;
-        }}
       />
       <InputFile
         label={getLogTypeHelpFile(type.value)}
