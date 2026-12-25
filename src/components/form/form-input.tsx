@@ -42,7 +42,7 @@ export default component$((props: Props) => {
           PCAPNG captures and some baseband traces are supported through{' '}
           <a
             class="underline"
-            href="https://github.com/HandyMenny/uecapabilityparser-preprocessor"
+            href={import.meta.env.PUBLIC_PREPROCESSOR_URL}
             target="_blank"
             rel="noreferrer"
           >

@@ -8,10 +8,9 @@ import { Endpoints } from '~/helpers/endpoints';
 import { StatusHelper } from './status';
 import { getLogTypeOption } from './logtypes';
 
-const preprocessorUrl =
-  '[preprocessor](https://github.com/HandyMenny/uecapabilityparser-preprocessor)';
-const pcapNgError = `PcapNg isn't supported, please convert this file to PCAP before submitting.<br>You can use ${preprocessorUrl} to do that.`;
-const tooBigError = `Input data too big for this instance.<br> You can use ${preprocessorUrl} to reduce its size.<br>Alternatively, you can run you own instance or use cli.`;
+const preprocessorLink = `[preprocessor](${import.meta.env.PUBLIC_PREPROCESSOR_URL})`;
+const pcapNgError = `PcapNg isn't supported, please convert this file to PCAP before submitting.<br>You can use ${preprocessorLink} to do that.`;
+const tooBigError = `Input data too big for this instance.<br> You can use ${preprocessorLink} to reduce its size.<br>Alternatively, you can run you own instance or use cli.`;
 const noLogError = 'No log attached.';
 const multiOutputNotSupportedError =
   'Uploading multiple logs is not supported when one of them is a PCAP or Diag Log.<br>Please upload them separately.';
@@ -64,6 +63,20 @@ const getFileHeader = async (file: File) => {
   return new Uint8Array(arrayBuff);
 };
 
+/** Type and inputs of an entry of the form, EN-DC and NR only for hexdumps */
+export const getFormInputs = (formData: FormData, index: number) => {
+  const type = formData.get(`${index}-type`) as LogType;
+  const getInputs = (key: string) =>
+    getInputFiles(formData, type, `${index}-${key}Text`, `${index}-${key}File`);
+
+  return {
+    type,
+    inputs: getInputs('input'),
+    inputEnDc: type == 'H' ? getInputs('inputENDC')[0] : undefined,
+    inputNr: type == 'H' ? getInputs('inputNR')[0] : undefined,
+  };
+};
+
 export const submitMultiPart = async (
   form: HTMLFormElement,
   capSize: number,
@@ -72,34 +85,11 @@ export const submitMultiPart = async (
   const requests: RequestMultiPart[] = [];
   const files: File[] = [];
   for (let index = 0; index < capSize; index++) {
-    const type = formData.get(`${index}-type`) as LogType;
+    const { type, inputs, inputEnDc, inputNr } = getFormInputs(formData, index);
     const description = formData.get(`${index}-description`) as string;
-    const inputs = getInputFiles(
-      formData,
-      type,
-      `${index}-inputText`,
-      `${index}-inputFile`,
-    );
 
-    let inputEnDc: File | null | undefined = null;
-    let inputNr: File | null | undefined = null;
-    if (type == 'H') {
-      inputEnDc = getInputFiles(
-        formData,
-        type,
-        `${index}-inputENDCText`,
-        `${index}-inputENDCFile`,
-      )[0];
-      inputNr = getInputFiles(
-        formData,
-        type,
-        `${index}-inputNRText`,
-        `${index}-inputNRFile`,
-      )[0];
-
-      if (inputEnDc) inputs.push(inputEnDc);
-      if (inputNr) inputs.push(inputNr);
-    }
+    if (inputEnDc) inputs.push(inputEnDc);
+    if (inputNr) inputs.push(inputNr);
 
     if (inputs.length == 0) {
       throw noLogError;
