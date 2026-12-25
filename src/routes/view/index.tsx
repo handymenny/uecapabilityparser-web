@@ -13,6 +13,7 @@ import axios from 'axios';
 import MulticapabilityView from '~/components/viewer/multicapability-view';
 import CircleSpinner from '~/components/spinner/circle-spinner';
 import Title from '~/components/header/title';
+import { hideRejectedDescriptions } from '~/helpers/description';
 import { Endpoints } from '~/helpers/endpoints';
 import { AlertException, markdownToHtml } from '~/helpers/alert';
 import Alert from '~/components/modal/alert';
@@ -26,7 +27,9 @@ export default component$(() => {
     const outputUrl = url + 'getOutput';
     try {
       const result = await axios.get(outputUrl, { params: { id: id } });
-      return result.data as Capabilities;
+      const capabilities = result.data as Capabilities;
+      hideRejectedDescriptions([capabilities.metadata]);
+      return capabilities;
     } catch (err: any) {
       throw new AlertException(err);
     }

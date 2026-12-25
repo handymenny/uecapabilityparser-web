@@ -1,4 +1,5 @@
 import { component$, useId } from '@builder.io/qwik';
+import type { PropFunction } from '@builder.io/qwik';
 
 interface Props {
   label?: string;
@@ -7,10 +8,13 @@ interface Props {
   name?: string;
   disabled?: boolean;
   hidden?: boolean;
+  /** Shown under the field */
+  error?: string;
+  onText$?: PropFunction<(value: string) => void>;
 }
 
 export default component$((props: Props) => {
-  const { label, placeholder, value, name, disabled, hidden } = props;
+  const { label, placeholder, value, name, disabled, hidden, onText$ } = props;
   const randId = useId();
   const id = `text-input-${randId}`;
   const hiddenCssClass = hidden ? 'hidden' : '';
@@ -28,7 +32,16 @@ export default component$((props: Props) => {
         class={`appearance-none border-2 border-solid border-gray-500 bg-white p-2 placeholder:text-gray-400 focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:bg-gray-300 disabled:opacity-70 ${hiddenCssClass}`}
         name={name}
         disabled={disabled}
+        onInput$={(_, currentTarget) => onText$?.(currentTarget.value)}
       />
+      {props.error && (
+        <p
+          role="alert"
+          class="mt-2 border-2 border-solid border-red-600 bg-red-50 p-2 text-sm"
+        >
+          {props.error}
+        </p>
+      )}
     </div>
   );
 });

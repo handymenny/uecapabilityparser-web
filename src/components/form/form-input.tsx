@@ -16,6 +16,7 @@ import {
 import { detectInputs, READ_SIZE, type Detection } from '~/helpers/input-type';
 import { getInputWarning } from '~/helpers/input-warning';
 import { markdownToHtml } from '~/helpers/alert';
+import { checkDescription } from '~/helpers/description';
 
 interface Props {
   submitting: Signal<boolean>;
@@ -27,6 +28,7 @@ export default component$((props: Props) => {
   const prefix = props.prefix;
   const submitting = props.submitting;
   const type = useSignal(autoType);
+  const descriptionError = useSignal<string>();
   const supLogs = props.supportedLogs ?? [];
   const options = getSupportedLogTypeOptions(supLogs);
   const supportedTypes = options.map((it) => it.value);
@@ -95,8 +97,12 @@ export default component$((props: Props) => {
       )}
       <TextInput
         label="Description"
-        placeholder="Enter a description. The description will be saved if store is enabled"
+        placeholder="E.g. device model, firmware version, carrier"
         name={`${prefix}description`}
+        error={descriptionError.value}
+        onText$={(text) => {
+          descriptionError.value = checkDescription(text).error;
+        }}
       />
       <InputFile
         label={getLogTypeHelpFile(type.value)}
