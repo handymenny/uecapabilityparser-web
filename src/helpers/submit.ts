@@ -6,11 +6,14 @@ import type {
 import axios from 'axios';
 import { Endpoints } from '~/helpers/endpoints';
 import { StatusHelper } from './status';
-import { getLogTypeOption } from './logtypes';
+import { detectInputs } from './input-type';
+import { autoType, findSupportedType, getLogTypeOption } from './logtypes';
 
 const preprocessorLink = `[preprocessor](${import.meta.env.PUBLIC_PREPROCESSOR_URL})`;
 const tooBigError = `Input data too big for this instance.<br> You can use ${preprocessorLink} to reduce its size.<br>Alternatively, you can run you own instance or use cli.`;
 const noLogError = 'No log attached.';
+const unknownTypeError =
+  "The log type wasn't recognized.<br>Check the input, or select the log type from the list.";
 const multiOutputNotSupportedError =
   'Uploading multiple logs is not supported when one of them is a PCAP or Diag Log.<br>Please upload them separately.';
 const parseError = `Parsing failed. The input is invalid, empty, not supported or contains no capabilities.<br>Check the log type and the file.<br>If you think this is wrong, or you want support for this format, [open an issue on GitHub](${import.meta.env.PUBLIC_NEW_ISSUE_URL}).`;
@@ -35,7 +38,7 @@ const textToFile = (type: string, data: string) => {
 
 const getInputFiles = (
   formData: FormData,
-  type: LogType,
+  type: string,
   textKey: string,
   filekey: string,
 ) => {
@@ -52,15 +55,31 @@ const getInputFiles = (
   return [];
 };
 
-/** Type and inputs of an entry of the form, EN-DC and NR only for hexdumps */
-export const getFormInputs = (formData: FormData, index: number) => {
-  const type = formData.get(`${index}-type`) as LogType;
+/**
+ * Type and inputs of an entry of the form, EN-DC and NR only for hexdumps. The
+ * type is undefined if it's automatic and the input isn't recognized.
+ */
+export const getFormInputs = async (formData: FormData, index: number) => {
+  const selected = formData.get(`${index}-type`) as string;
   const getInputs = (key: string) =>
-    getInputFiles(formData, type, `${index}-${key}Text`, `${index}-${key}File`);
+    getInputFiles(
+      formData,
+      selected,
+      `${index}-${key}Text`,
+      `${index}-${key}File`,
+    );
+  const inputs = getInputs('input');
+
+  let type: string | undefined = selected;
+  if (selected === autoType) {
+    // The form can be submitted before the end of its own detection
+    const { types } = await detectInputs(inputs);
+    type = findSupportedType(types, await StatusHelper.getSupportedLogs());
+  }
 
   return {
-    type,
-    inputs: getInputs('input'),
+    type: type as LogType | undefined,
+    inputs,
     inputEnDc: type == 'H' ? getInputs('inputENDC')[0] : undefined,
     inputNr: type == 'H' ? getInputs('inputNR')[0] : undefined,
   };
@@ -74,7 +93,10 @@ export const submitMultiPart = async (
   const requests: RequestMultiPart[] = [];
   const files: File[] = [];
   for (let index = 0; index < capSize; index++) {
-    const { type, inputs, inputEnDc, inputNr } = getFormInputs(formData, index);
+    const { type, inputs, inputEnDc, inputNr } = await getFormInputs(
+      formData,
+      index,
+    );
     const description = formData.get(`${index}-description`) as string;
 
     if (inputEnDc) inputs.push(inputEnDc);
@@ -82,6 +104,9 @@ export const submitMultiPart = async (
 
     if (inputs.length == 0) {
       throw noLogError;
+    }
+    if (type === undefined) {
+      throw unknownTypeError;
     }
 
     const subTypes: string[] = [];

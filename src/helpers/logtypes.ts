@@ -7,6 +7,9 @@ interface LogTypeOptions {
   multiOutput?: boolean;
 }
 
+/** Not a real type: the one detected from the input is used */
+export const autoType = 'auto';
+
 const LogTypeOptions: LogTypeOptions[] = [
   { value: 'H', label: 'UE Capability Info hexdump', type: 'hex' },
   {
@@ -137,12 +140,20 @@ export function getSupportedLogTypeOptions(supportedLogs: string[]) {
   }
 }
 
+/** The first of the types that the server supports */
+export function findSupportedType(types: string[], supportedLogs: string[]) {
+  const options = getSupportedLogTypeOptions(supportedLogs);
+  return types.find((type) => options.some((it) => it.value === type));
+}
+
 export function getLogTypeOption(value: string) {
   return LogTypeOptions.find((it) => it.value === value);
 }
 
 export function getLogTypeHelpFile(value: string) {
   switch (value) {
+    case autoType:
+      return 'Attach a file';
     case 'C':
       return 'Attach files containing LTE carrier policy combos';
     case 'CNR':
@@ -181,6 +192,8 @@ export function getLogTypeHelpFile(value: string) {
 }
 
 export function getLogTypeHelpTextArea(value: string) {
+  if (value === autoType) return 'Or paste its content below';
+
   const option = getLogTypeOption(value);
   let help = '';
 

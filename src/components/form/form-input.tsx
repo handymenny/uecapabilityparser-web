@@ -6,6 +6,8 @@ import TextInput from '~/components/inputs/text-input';
 import type { Signal } from '@builder.io/qwik';
 import { type LogType } from '~/@types/uecapabilityparser';
 import {
+  autoType,
+  findSupportedType,
   getLogTypeHelpFile,
   getLogTypeHelpTextArea,
   getLogTypeOption,
@@ -24,8 +26,7 @@ interface Props {
 export default component$((props: Props) => {
   const prefix = props.prefix;
   const submitting = props.submitting;
-  const defaultType = 'H';
-  const type = useSignal(defaultType);
+  const type = useSignal(autoType);
   const supLogs = props.supportedLogs ?? [];
   const options = getSupportedLogTypeOptions(supLogs);
   const supportedTypes = options.map((it) => it.value);
@@ -48,14 +49,10 @@ export default component$((props: Props) => {
 
     const current = detections.file ?? detections.text;
     // Not from the render: the list arrives after the first one
-    const supported = getSupportedLogTypeOptions(props.supportedLogs ?? []);
-    const detected = current?.types.find((type) =>
-      supported.some((it) => it.value === type),
-    );
+    const supportedLogs = props.supportedLogs ?? [];
+    const detected = findSupportedType(current?.types ?? [], supportedLogs);
     isDetectedType.value = detected !== undefined;
-    if (detected) type.value = detected;
-    // Without inputs, don't keep a type that the user hasn't chosen
-    if (!current) type.value = defaultType;
+    type.value = detected ?? autoType;
   });
 
   const warning =
@@ -66,13 +63,13 @@ export default component$((props: Props) => {
     <>
       <SelectInput
         label="Log Type"
-        options={options}
+        options={[{ value: autoType, label: 'Automatic' }, ...options]}
         name={`${prefix}type`}
         disabled={submitting.value}
         selectedValue={type.value}
         onInput$={async (value) => {
           type.value = value;
-          isManualType.value = true;
+          isManualType.value = value !== autoType;
           isDetectedType.value = false;
         }}
       />

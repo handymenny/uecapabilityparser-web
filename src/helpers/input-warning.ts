@@ -1,4 +1,4 @@
-import { getLogTypeOption } from './logtypes';
+import { autoType, getLogTypeOption } from './logtypes';
 import { detectInputs, type Detection } from './input-type';
 import { getFormInputs } from './submit';
 
@@ -38,6 +38,9 @@ export function getInputWarning(
   const selected = getLogTypeOption(type);
   if (types.length === 0) {
     if (content === 'blank') return undefined;
+    if (type === autoType) {
+      return "The format of the input wasn't recognized, it seems unsupported. If you know its log type, select it from the list.";
+    }
     if (content === 'binary') {
       // Baseband logs are recognized only by extension, and combos are also
       // found inside the binary files of carrier policies
@@ -54,6 +57,10 @@ export function getInputWarning(
   if (pasted && content === 'hex' && selected?.type === 'binary') {
     return undefined;
   }
+
+  // It's going to be selected
+  const isSupported = types.some((it) => supportedTypes.includes(it));
+  if (type === autoType && isSupported) return undefined;
 
   const found = types[0];
   if (!supportedTypes.includes(found)) {
@@ -75,7 +82,13 @@ export async function getFormWarnings(
   const warnings = new Set<string>();
 
   for (let index = 0; index < capSize; index++) {
-    const { type, inputs, inputEnDc, inputNr } = getFormInputs(formData, index);
+    const { type, inputs, inputEnDc, inputNr } = await getFormInputs(
+      formData,
+      index,
+    );
+    // It can't be submitted without a type, so there's nothing to confirm
+    if (type === undefined) continue;
+
     // The hexdumps of LTE, EN-DC and NR are separate inputs
     const groups = [inputs, [inputEnDc], [inputNr]];
     for (const group of groups) {
