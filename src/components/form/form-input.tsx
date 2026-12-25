@@ -16,7 +16,11 @@ import {
 import { detectInputs, READ_SIZE, type Detection } from '~/helpers/input-type';
 import { getInputWarning } from '~/helpers/input-warning';
 import { markdownToHtml } from '~/helpers/alert';
-import { getDescriptionError, getDescriptionHint } from '~/helpers/description';
+import {
+  getDescriptionError,
+  getDescriptionHint,
+  missingDescriptionHint,
+} from '~/helpers/description';
 
 interface Props {
   submitting: Signal<boolean>;
@@ -59,6 +63,9 @@ export default component$((props: Props) => {
     isDetectedType.value = detected !== undefined;
     type.value = detected ?? autoType;
   });
+
+  // Only when there's a log, not as soon as the form is opened
+  const isDescriptionMissing = !!detection && !lastDescription.value.trim();
 
   const warning =
     detection &&
@@ -103,7 +110,9 @@ export default component$((props: Props) => {
         placeholder="E.g. device model, firmware version, carrier"
         name={`${prefix}description`}
         error={descriptionError.value}
-        hint={descriptionHint.value}
+        hint={
+          isDescriptionMissing ? missingDescriptionHint : descriptionHint.value
+        }
         onText$={async (text) => {
           lastDescription.value = text;
           descriptionHint.value = undefined;

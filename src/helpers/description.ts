@@ -27,12 +27,17 @@ export async function getDescriptionError(description: string) {
   return isBlocked(text) ? blocklistError : undefined;
 }
 
+const minScore = Number(import.meta.env.PUBLIC_DESCRIPTION_HINT_THRESHOLD ?? 0);
+
+/** Request of a description when there's none, undefined if it's disabled */
+export const missingDescriptionHint =
+  minScore > 0
+    ? 'Can you add a description? E.g. device model, firmware version, carrier'
+    : undefined;
+
 /** Request of a better description, undefined if it isn't needed */
 export async function getDescriptionHint(description: string) {
-  const minScore = Number(
-    import.meta.env.PUBLIC_DESCRIPTION_HINT_THRESHOLD ?? 0,
-  );
-  // Nothing to say about an empty field, or one that has an error
+  // An empty field has its own hint, and one with an error doesn't need it
   if (!description.trim() || (await getDescriptionError(description))) {
     return undefined;
   }
