@@ -12,6 +12,7 @@ import { getFormWarnings } from '~/helpers/input-warning';
 import { getSupportedLogTypeOptions } from '~/helpers/logtypes';
 import ConfirmWarnings from '../modal/confirm-warnings';
 import { AlertException } from '~/helpers/alert';
+import { getDescriptionError } from '~/helpers/description';
 
 export default component$(() => {
   const resultData = useSignal<Capabilities[] | undefined>(undefined);
@@ -67,6 +68,17 @@ export default component$(() => {
     // Already submitted, e.g. with a double click
     if (checking.value) return;
     checking.value = true;
+    // Checked before the warnings, as it can't be submitted anyway
+    const formData = new FormData(form);
+    for (let index = 0; index < count.value; index++) {
+      const description = formData.get(`${index}-description`) as string;
+      const error = await getDescriptionError(description);
+      if (error) {
+        checking.value = false;
+        const prefix = count.value > 1 ? `Log ${index + 1}: ` : '';
+        throw new AlertException(prefix + error);
+      }
+    }
     const supportedTypes = getSupportedLogTypeOptions(
       supportedLogTypes.value,
     ).map((it) => it.value);
