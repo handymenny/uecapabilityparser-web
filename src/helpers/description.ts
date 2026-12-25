@@ -20,7 +20,9 @@ export function getDescriptionError(description: string) {
 
 /** Request of a better description, undefined if it isn't needed */
 export function getDescriptionHint(description: string) {
-  const minScore = Number(import.meta.env.PUBLIC_ANNOYING_ALERT_THRESHOLD ?? 0);
+  const minScore = Number(
+    import.meta.env.PUBLIC_DESCRIPTION_HINT_THRESHOLD ?? 0,
+  );
   // Nothing to say about an empty field, or one that has an error
   if (!description.trim() || getDescriptionError(description)) return undefined;
   return scoreDescription(description) < minScore

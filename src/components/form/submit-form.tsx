@@ -12,45 +12,18 @@ import { getFormWarnings } from '~/helpers/input-warning';
 import { getSupportedLogTypeOptions } from '~/helpers/logtypes';
 import ConfirmWarnings from '../modal/confirm-warnings';
 import { AlertException } from '~/helpers/alert';
-import AnnoyingMessage from '../modal/annoying-message';
 import { getDescriptionError } from '~/helpers/description';
 
-const isPowerOfBase = (num: number, base: number): boolean => {
-  if (num <= 0 || base <= 1) return false;
-  const lnBase = Math.log(base);
-  const log = Math.log(num) / lnBase;
-  const rounded = Math.round(log);
-
-  return num == Math.pow(base, rounded);
-};
-
 export default component$(() => {
-  const annoyingAlertBase = import.meta.env.PUBLIC_ANNOYING_ALERT_EXP_BASE ?? 0;
-  const annoyingAlertTimer = import.meta.env.PUBLIC_ANNOYING_ALERT_TIMER ?? 0;
   const resultData = useSignal<Capabilities[] | undefined>(undefined);
   const resultGroupDescription = useSignal<string | undefined>(undefined);
   const submitting = useSignal(false);
   const count = useSignal(1);
   const supportedLogTypes = useSignal<LogType[]>([]);
-  const showAnnoyingAlert = useSignal(false);
   const formRef = useSignal<HTMLFormElement>();
   const checking = useSignal(false);
   const showWarnings = useSignal(false);
   const warnings = useSignal<string[]>([]);
-
-  const showAnnoyingAlertFun = $(() => {
-    const counter = localStorage.getItem('parsedCapabilitiesCounter') ?? '0';
-    let counterInt = parseInt(counter);
-    if (isNaN(counterInt)) counterInt = 0;
-    counterInt++;
-    localStorage.setItem('parsedCapabilitiesCounter', counterInt.toString());
-
-    setTimeout(() => {
-      if (counterInt > 1 && isPowerOfBase(counterInt, annoyingAlertBase)) {
-        showAnnoyingAlert.value = true;
-      }
-    }, annoyingAlertTimer);
-  });
 
   const submitFun = $(async (form: HTMLFormElement) => {
     if (submitting.value) return;
@@ -80,10 +53,6 @@ export default component$(() => {
           },
           { once: true },
         );
-
-        if (annoyingAlertBase) {
-          showAnnoyingAlertFun();
-        }
       }
 
       submitting.value = false;
@@ -208,7 +177,6 @@ export default component$(() => {
           if (formRef.value) await submitFun(formRef.value);
         }}
       />
-      {!!annoyingAlertBase && <AnnoyingMessage show={showAnnoyingAlert} />}
     </>
   );
 });
