@@ -72,7 +72,7 @@ export default component$(() => {
     const formData = new FormData(form);
     for (let index = 0; index < count.value; index++) {
       const description = formData.get(`${index}-description`) as string;
-      const { error } = checkDescription(description);
+      const { error } = await checkDescription(description);
       if (error) {
         checking.value = false;
         const prefix = count.value > 1 ? `Log ${index + 1}: ` : '';

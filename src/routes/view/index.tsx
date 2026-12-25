@@ -28,7 +28,7 @@ export default component$(() => {
     try {
       const result = await axios.get(outputUrl, { params: { id: id } });
       const capabilities = result.data as Capabilities;
-      hideRejectedDescriptions([capabilities.metadata]);
+      await hideRejectedDescriptions([capabilities.metadata]);
       return capabilities;
     } catch (err: any) {
       throw new AlertException(err);

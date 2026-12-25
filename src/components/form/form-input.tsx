@@ -28,6 +28,7 @@ export default component$((props: Props) => {
   const prefix = props.prefix;
   const submitting = props.submitting;
   const type = useSignal(autoType);
+  const description = useSignal('');
   const descriptionError = useSignal<string>();
   const supLogs = props.supportedLogs ?? [];
   const options = getSupportedLogTypeOptions(supLogs);
@@ -39,6 +40,13 @@ export default component$((props: Props) => {
   const detections = useStore<{ file?: Detection; text?: Detection }>({});
   const lastCall = useStore({ file: 0, text: 0 });
   const detection = detections.file ?? detections.text;
+
+  const onDescription = $(async (text: string) => {
+    description.value = text;
+    const { error } = await checkDescription(text);
+    // The text can change in the meantime
+    if (text === description.value) descriptionError.value = error;
+  });
 
   const onInputs = $(async (source: 'file' | 'text', files: File[]) => {
     const call = ++lastCall[source];
@@ -100,9 +108,7 @@ export default component$((props: Props) => {
         placeholder="E.g. device model, firmware version, carrier"
         name={`${prefix}description`}
         error={descriptionError.value}
-        onText$={(text) => {
-          descriptionError.value = checkDescription(text).error;
-        }}
+        onText$={onDescription}
       />
       <InputFile
         label={getLogTypeHelpFile(type.value)}

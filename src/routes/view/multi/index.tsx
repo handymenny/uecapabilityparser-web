@@ -29,7 +29,7 @@ export default component$(() => {
       const result = await axios.get(outputUrl, { params: { id: id } });
       const multiCap = result.data as MultiCapabilities;
       const metadata = multiCap.capabilitiesList?.map((it) => it.metadata);
-      hideRejectedDescriptions([multiCap, ...(metadata ?? [])]);
+      await hideRejectedDescriptions([multiCap, ...(metadata ?? [])]);
       return multiCap;
     } catch (err: any) {
       throw new AlertException(err);
