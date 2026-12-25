@@ -9,8 +9,7 @@ import type {
   Modulation,
 } from '~/@types/uecapabilityparser';
 import { bwClassCCs, perCarrier } from './combos';
-import { isFddOrSdlBand, nrTddBands, sulBands } from './duplex';
-import { has4RxLowBand, isLowBand } from './low-band-4rx';
+import { isFddOrSdlBand, isLowBand, nrTddBands, sulBands } from './band-types';
 
 type Component = ComponentLte | ComponentNr;
 
@@ -90,7 +89,9 @@ function lowBandPairs(combos: Component[][], prefix: string) {
 
 function lowBands4Rx(components: Component[], prefix = '') {
   return bandList(
-    components.filter((it) => has4RxLowBand([it])),
+    components.filter(
+      (it) => isLowBand(it.band) && max(layers(it.mimoDl)) >= 4,
+    ),
     prefix,
   );
 }

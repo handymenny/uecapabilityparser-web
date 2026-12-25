@@ -2,6 +2,8 @@ import { component$, Slot, type PropFunction } from '@builder.io/qwik';
 
 interface Props {
   label: string;
+  /** If the label alone isn't enough to tell the filters apart */
+  fullLabel?: string;
   /** Id of the control inside the chip */
   controlId: string;
   /** Shown below the chip while it's in use */
@@ -14,7 +16,16 @@ interface Props {
 
 /** An active filter: its label, its controls and a button to remove it. */
 export default component$((props: Props) => {
-  const { label, controlId, hint, hintId, error, errorId, onRemove$ } = props;
+  const {
+    label,
+    fullLabel = label,
+    controlId,
+    hint,
+    hintId,
+    error,
+    errorId,
+    onRemove$,
+  } = props;
 
   return (
     <div class="group relative flex max-w-full flex-col">
@@ -35,7 +46,7 @@ export default component$((props: Props) => {
         </div>
         <button
           type="button"
-          aria-label={`Remove filter ${label}`}
+          aria-label={`Remove filter ${fullLabel}`}
           class="w-8 shrink-0 cursor-pointer text-gray-500 hover:bg-gray-100 hover:text-black focus:ring-2 focus:ring-gray-400 focus:outline-hidden focus:ring-inset"
           onClick$={() => onRemove$()}
         >

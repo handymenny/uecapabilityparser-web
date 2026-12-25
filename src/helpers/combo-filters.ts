@@ -6,8 +6,14 @@ import type {
 } from '~/@types/uecapabilityparser';
 import { type SearchComponent, matchesComboSearch } from './combo-search';
 import { bwClassCCs, perCarrier } from './combos';
-import { isFddOrSdlBand, isFr2Band, isTddBand, sulBands } from './duplex';
-import { isLowBand, isLowBandUl } from './low-band-4rx';
+import {
+  isFddOrSdlBand,
+  isFr2Band,
+  isLowBand,
+  isLowBandUl,
+  isTddBand,
+  sulBands,
+} from './band-types';
 
 export type ComboType = 'lteca' | 'endc' | 'nrca' | 'nrdc';
 
@@ -249,6 +255,20 @@ export function getFilterLabel(kind: string, type: ComboType) {
   return direction ? label.replace(' ', ' NR ') : `NR ${label}`;
 }
 
+/** The label without the direction, that is chosen in the chip. */
+export function getShortLabel(kind: string, type: ComboType) {
+  const label = getFilterLabel(kind, type).replace(/^(DL|UL) /, '');
+  return label[0].toUpperCase() + label.slice(1);
+}
+
+/** The kinds that differ from this one only by direction, itself included. */
+export function getDirectionKinds(kind: string) {
+  const { direction } = filterKinds[kind];
+  if (!direction) return [];
+  const name = kind.slice(direction.length);
+  return [`dl${name}`, `ul${name}`];
+}
+
 /** Return the values of each UL Tx switching config of the combo. */
 function txSwitchConfigs({ nr, ulTxSwitchConfigs = [] }: ComboComponents) {
   const pair = nr
@@ -314,14 +334,14 @@ const scopes: Record<
     label: 'all low bands',
     has: isLow,
   },
-  lte: { label: 'LTE only', has: ({ nr }) => !nr },
-  nr: { label: 'NR only', has: ({ nr }) => nr },
+  lte: { label: 'any LTE band', has: ({ nr }) => !nr },
+  nr: { label: 'any NR band', has: ({ nr }) => nr },
   fr1: {
-    label: 'FR1 only',
+    label: 'any FR1 band',
     has: ({ component, nr }) => nr && !isFr2Band(component.band),
   },
   fr2: {
-    label: 'FR2 only',
+    label: 'any FR2 band',
     has: ({ component, nr }) => nr && isFr2Band(component.band),
   },
 };
@@ -353,8 +373,11 @@ function getScopes(
     components.some((it) => scopes[id].has(it, direction)),
   );
   const both = (a: string, b: string) => used.includes(a) && used.includes(b);
-  const bands = [...new Set(components.map(bandName))].sort((a, b) =>
-    collator.compare(a.replace('n', ''), b.replace('n', '')),
+  // LTE bands first, then the NR ones
+  const bands = [false, true].flatMap((nr) =>
+    [...new Set(components.filter((it) => it.nr === nr).map(bandName))].sort(
+      collator.compare,
+    ),
   );
   return [
     ...used.filter(
@@ -424,8 +447,17 @@ export function getFilterChoices(combos: ComboComponents[]): FilterChoices {
 
 export const isBandScope = (scope: string) => !(scope in scopes);
 
-export function getScopeLabel(scope: string, direction?: 'dl' | 'ul') {
-  const { label, labelUl } = scopes[scope] ?? { label: scope };
+export function getScopeLabel(
+  scope: string,
+  type: ComboType,
+  direction?: 'dl' | 'ul',
+) {
+  if (isBandScope(scope)) {
+    // As in the table, only EN-DC needs to tell LTE and NR bands apart
+    if (type !== 'endc') return scope.replace('n', '');
+    return scope.startsWith('n') ? scope : `B${scope}`;
+  }
+  const { label, labelUl } = scopes[scope];
   return (direction === 'ul' && labelUl) || label;
 }
 
