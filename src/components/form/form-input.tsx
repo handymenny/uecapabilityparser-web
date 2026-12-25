@@ -16,7 +16,7 @@ import {
 import { detectInputs, READ_SIZE, type Detection } from '~/helpers/input-type';
 import { getInputWarning } from '~/helpers/input-warning';
 import { markdownToHtml } from '~/helpers/alert';
-import { getDescriptionError } from '~/helpers/description';
+import { getDescriptionError, getDescriptionHint } from '~/helpers/description';
 
 interface Props {
   submitting: Signal<boolean>;
@@ -29,6 +29,8 @@ export default component$((props: Props) => {
   const submitting = props.submitting;
   const type = useSignal(autoType);
   const descriptionError = useSignal<string>();
+  const descriptionHint = useSignal<string>();
+  const hintTimer = useSignal<number>();
   const supLogs = props.supportedLogs ?? [];
   const options = getSupportedLogTypeOptions(supLogs);
   const supportedTypes = options.map((it) => it.value);
@@ -100,8 +102,15 @@ export default component$((props: Props) => {
         placeholder="E.g. device model, firmware version, carrier"
         name={`${prefix}description`}
         error={descriptionError.value}
+        hint={descriptionHint.value}
         onText$={(text) => {
           descriptionError.value = getDescriptionError(text);
+          descriptionHint.value = undefined;
+          // Wait for the end of the typing
+          window.clearTimeout(hintTimer.value);
+          hintTimer.value = window.setTimeout(() => {
+            descriptionHint.value = getDescriptionHint(text);
+          }, 1500);
         }}
       />
       <InputFile

@@ -18,6 +18,16 @@ export function getDescriptionError(description: string) {
   return undefined;
 }
 
+/** Request of a better description, undefined if it isn't needed */
+export function getDescriptionHint(description: string) {
+  const minScore = Number(import.meta.env.PUBLIC_ANNOYING_ALERT_THRESHOLD ?? 0);
+  // Nothing to say about an empty field, or one that has an error
+  if (!description.trim() || getDescriptionError(description)) return undefined;
+  return scoreDescription(description) < minScore
+    ? 'Can you add some details? E.g. device model, firmware version, carrier'
+    : undefined;
+}
+
 export function scoreDescription(description: string): number {
   const stats = getStats(description);
   const boostCjk = 3;

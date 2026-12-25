@@ -6,10 +6,7 @@ interface Props {
 }
 
 export default component$((props: Props) => {
-  if (
-    !import.meta.env.PUBLIC_ANNOYING_ALERT_EXP_BASE &&
-    !import.meta.env.PUBLIC_ANNOYING_ALERT_THRESHOLD
-  ) {
+  if (!import.meta.env.PUBLIC_ANNOYING_ALERT_EXP_BASE) {
     return <></>;
   }
 
