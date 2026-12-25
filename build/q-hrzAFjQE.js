@@ -1,1 +1,0 @@
-import{m as s}from"./q-DcufG71d.js";import{S as n}from"./q-DcufG71d.js";import{S as e}from"./q-C9mX8Wge.js";const a=async()=>{const[o]=s();o.value=await e.getVersion()};export{n as _hW,a as s_e0xoaZ7UNJs};
