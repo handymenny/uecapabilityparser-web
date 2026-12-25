@@ -6,13 +6,14 @@ import type {
 import axios from 'axios';
 import { Endpoints } from '~/helpers/endpoints';
 import { StatusHelper } from './status';
-import { getLogTypeOption } from './logtypes';
+import { detectInputs } from './input-type';
+import { autoType, findSupportedType, getLogTypeOption } from './logtypes';
 
-const preprocessorUrl =
-  '[preprocessor](https://github.com/HandyMenny/uecapabilityparser-preprocessor)';
-const pcapNgError = `PcapNg isn't supported, please convert this file to PCAP before submitting.<br>You can use ${preprocessorUrl} to do that.`;
-const tooBigError = `Input data too big for this instance.<br> You can use ${preprocessorUrl} to reduce its size.<br>Alternatively, you can run you own instance or use cli.`;
+const preprocessorLink = `[preprocessor](${import.meta.env.PUBLIC_PREPROCESSOR_URL})`;
+const tooBigError = `Input data too big for this instance.<br> You can use ${preprocessorLink} to reduce its size.<br>Alternatively, you can run you own instance or use cli.`;
 const noLogError = 'No log attached.';
+const unknownTypeError =
+  "The log type wasn't recognized.<br>Check the input, or select the log type from the list.";
 const multiOutputNotSupportedError =
   'Uploading multiple logs is not supported when one of them is a PCAP or Diag Log.<br>Please upload them separately.';
 const parseError = `Parsing failed. The input is invalid, empty, not supported or contains no capabilities.<br>Check the log type and the file.<br>If you think this is wrong, or you want support for this format, [open an issue on GitHub](${import.meta.env.PUBLIC_NEW_ISSUE_URL}).`;
@@ -37,7 +38,7 @@ const textToFile = (type: string, data: string) => {
 
 const getInputFiles = (
   formData: FormData,
-  type: LogType,
+  type: string,
   textKey: string,
   filekey: string,
 ) => {
@@ -54,14 +55,34 @@ const getInputFiles = (
   return [];
 };
 
-const isPcapNg = (magic: any) => {
-  return magic[0] == 10 && magic[1] == 13 && magic[2] == 13 && magic[3] == 10;
-};
+/**
+ * Type and inputs of an entry of the form, EN-DC and NR only for hexdumps. The
+ * type is undefined if it's automatic and the input isn't recognized.
+ */
+export const getFormInputs = async (formData: FormData, index: number) => {
+  const selected = formData.get(`${index}-type`) as string;
+  const getInputs = (key: string) =>
+    getInputFiles(
+      formData,
+      selected,
+      `${index}-${key}Text`,
+      `${index}-${key}File`,
+    );
+  const inputs = getInputs('input');
 
-const getFileHeader = async (file: File) => {
-  const headerBytes = file.slice(0, 4); // Read the first 4 bytes of the file
-  const arrayBuff = await headerBytes.arrayBuffer();
-  return new Uint8Array(arrayBuff);
+  let type: string | undefined = selected;
+  if (selected === autoType) {
+    // The form can be submitted before the end of its own detection
+    const { types } = await detectInputs(inputs);
+    type = findSupportedType(types, await StatusHelper.getSupportedLogs());
+  }
+
+  return {
+    type: type as LogType | undefined,
+    inputs,
+    inputEnDc: type == 'H' ? getInputs('inputENDC')[0] : undefined,
+    inputNr: type == 'H' ? getInputs('inputNR')[0] : undefined,
+  };
 };
 
 export const submitMultiPart = async (
@@ -72,47 +93,20 @@ export const submitMultiPart = async (
   const requests: RequestMultiPart[] = [];
   const files: File[] = [];
   for (let index = 0; index < capSize; index++) {
-    const type = formData.get(`${index}-type`) as LogType;
-    const description = formData.get(`${index}-description`) as string;
-    const inputs = getInputFiles(
+    const { type, inputs, inputEnDc, inputNr } = await getFormInputs(
       formData,
-      type,
-      `${index}-inputText`,
-      `${index}-inputFile`,
+      index,
     );
+    const description = formData.get(`${index}-description`) as string;
 
-    let inputEnDc: File | null | undefined = null;
-    let inputNr: File | null | undefined = null;
-    if (type == 'H') {
-      inputEnDc = getInputFiles(
-        formData,
-        type,
-        `${index}-inputENDCText`,
-        `${index}-inputENDCFile`,
-      )[0];
-      inputNr = getInputFiles(
-        formData,
-        type,
-        `${index}-inputNRText`,
-        `${index}-inputNRFile`,
-      )[0];
-
-      if (inputEnDc) inputs.push(inputEnDc);
-      if (inputNr) inputs.push(inputNr);
-    }
+    if (inputEnDc) inputs.push(inputEnDc);
+    if (inputNr) inputs.push(inputNr);
 
     if (inputs.length == 0) {
       throw noLogError;
     }
-
-    if (type == 'P') {
-      const firstInput = inputs[0];
-      if (firstInput != null) {
-        const magic = await getFileHeader(firstInput);
-        if (isPcapNg(magic)) {
-          throw pcapNgError;
-        }
-      }
+    if (type === undefined) {
+      throw unknownTypeError;
     }
 
     const subTypes: string[] = [];

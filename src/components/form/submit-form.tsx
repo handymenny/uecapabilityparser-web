@@ -8,6 +8,9 @@ import CircleSpinner from '../spinner/circle-spinner';
 import Title from '../header/title';
 import { StatusHelper } from '~/helpers/status';
 import { submitMultiPart } from '~/helpers/submit';
+import { getFormWarnings } from '~/helpers/input-warning';
+import { getSupportedLogTypeOptions } from '~/helpers/logtypes';
+import ConfirmWarnings from '../modal/confirm-warnings';
 import { AlertException } from '~/helpers/alert';
 import AnnoyingMessage from '../modal/annoying-message';
 import { isPowerOfBase, scoreDescription } from '~/helpers/quality';
@@ -23,6 +26,10 @@ export default component$(() => {
   const count = useSignal(1);
   const supportedLogTypes = useSignal<LogType[]>([]);
   const showAnnoyingAlert = useSignal(false);
+  const formRef = useSignal<HTMLFormElement>();
+  const checking = useSignal(false);
+  const showWarnings = useSignal(false);
+  const warnings = useSignal<string[]>([]);
 
   const showAnnoyingAlertFun = $((description?: string) => {
     const counter = localStorage.getItem('parsedCapabilitiesCounter') ?? '0';
@@ -45,7 +52,8 @@ export default component$(() => {
     }, annoyingAlertTimer);
   });
 
-  const submitFun = $(async (_: any, currentTarget: HTMLFormElement) => {
+  const submitFun = $(async (form: HTMLFormElement) => {
+    if (submitting.value) return;
     resultData.value = undefined;
     submitting.value = true;
     try {
@@ -56,7 +64,7 @@ export default component$(() => {
       }
 
       const url = '/view/multi/?id=';
-      const result = await submitMultiPart(currentTarget, count.value);
+      const result = await submitMultiPart(form, count.value);
       const id = result.id;
       const capList = result.capabilitiesList ?? [];
       const groupDescription = result.description;
@@ -87,6 +95,29 @@ export default component$(() => {
     }
   });
 
+  const checkAndSubmit = $(async (_: any, form: HTMLFormElement) => {
+    // Already submitted, e.g. with a double click
+    if (checking.value) return;
+    checking.value = true;
+    const supportedTypes = getSupportedLogTypeOptions(
+      supportedLogTypes.value,
+    ).map((it) => it.value);
+
+    try {
+      warnings.value = await getFormWarnings(form, count.value, supportedTypes);
+    } catch (error) {
+      // The check must never prevent the upload
+      console.error(error);
+      warnings.value = [];
+    }
+    checking.value = false;
+    if (warnings.value.length > 0) {
+      showWarnings.value = true;
+    } else {
+      await submitFun(form);
+    }
+  });
+
   // eslint-disable-next-line qwik/no-use-visible-task
   useVisibleTask$(
     async () => {
@@ -108,7 +139,8 @@ export default component$(() => {
             class={'m-auto w-full max-w-2xl'}
             autocomplete="off"
             preventdefault:submit
-            onSubmit$={submitFun}
+            ref={formRef}
+            onSubmit$={checkAndSubmit}
           >
             {[...Array(count.value).keys()].map((value) => (
               <FormInput
@@ -159,6 +191,13 @@ export default component$(() => {
         </>
       )}
 
+      <ConfirmWarnings
+        show={showWarnings}
+        warnings={warnings.value}
+        onConfirm$={async () => {
+          if (formRef.value) await submitFun(formRef.value);
+        }}
+      />
       {(!!annoyingAlertBase || !!annoyingAlertThreshold) && (
         <AnnoyingMessage show={showAnnoyingAlert} />
       )}
