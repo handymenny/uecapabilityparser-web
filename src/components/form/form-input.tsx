@@ -12,6 +12,8 @@ import {
   getSupportedLogTypeOptions,
 } from '~/helpers/logtypes';
 import { detectInputs, READ_SIZE, type Detection } from '~/helpers/input-type';
+import { getInputWarning } from '~/helpers/input-warning';
+import { markdownToHtml } from '~/helpers/alert';
 
 interface Props {
   submitting: Signal<boolean>;
@@ -26,12 +28,14 @@ export default component$((props: Props) => {
   const type = useSignal(defaultType);
   const supLogs = props.supportedLogs ?? [];
   const options = getSupportedLogTypeOptions(supLogs);
-  // A type chosen by the user is never replaced
+  const supportedTypes = options.map((it) => it.value);
+  // A type chosen by the user is never replaced, there's only a warning
   const isManualType = useSignal(false);
   const isDetectedType = useSignal(false);
   // Files and text can both be there, only the files are sent
   const detections = useStore<{ file?: Detection; text?: Detection }>({});
   const lastCall = useStore({ file: 0, text: 0 });
+  const detection = detections.file ?? detections.text;
 
   const onInputs = $(async (source: 'file' | 'text', files: File[]) => {
     const call = ++lastCall[source];
@@ -53,6 +57,10 @@ export default component$((props: Props) => {
     // Without inputs, don't keep a type that the user hasn't chosen
     if (!current) type.value = defaultType;
   });
+
+  const warning =
+    detection &&
+    getInputWarning(detection, type.value, supportedTypes, !detections.file);
 
   return (
     <>
@@ -94,6 +102,13 @@ export default component$((props: Props) => {
         >
           Log type detected from the input, change it if it's wrong.
         </p>
+      )}
+      {warning && (
+        <p
+          role="alert"
+          class="mt-2 border-2 border-solid border-yellow-500 bg-yellow-50 p-2 text-sm [&_a]:underline"
+          dangerouslySetInnerHTML={markdownToHtml(warning)}
+        />
       )}
       <TextInput
         label="Description"

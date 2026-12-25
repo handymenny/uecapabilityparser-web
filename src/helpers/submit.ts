@@ -9,7 +9,6 @@ import { StatusHelper } from './status';
 import { getLogTypeOption } from './logtypes';
 
 const preprocessorLink = `[preprocessor](${import.meta.env.PUBLIC_PREPROCESSOR_URL})`;
-const pcapNgError = `PcapNg isn't supported, please convert this file to PCAP before submitting.<br>You can use ${preprocessorLink} to do that.`;
 const tooBigError = `Input data too big for this instance.<br> You can use ${preprocessorLink} to reduce its size.<br>Alternatively, you can run you own instance or use cli.`;
 const noLogError = 'No log attached.';
 const multiOutputNotSupportedError =
@@ -53,16 +52,6 @@ const getInputFiles = (
   return [];
 };
 
-const isPcapNg = (magic: any) => {
-  return magic[0] == 10 && magic[1] == 13 && magic[2] == 13 && magic[3] == 10;
-};
-
-const getFileHeader = async (file: File) => {
-  const headerBytes = file.slice(0, 4); // Read the first 4 bytes of the file
-  const arrayBuff = await headerBytes.arrayBuffer();
-  return new Uint8Array(arrayBuff);
-};
-
 /** Type and inputs of an entry of the form, EN-DC and NR only for hexdumps */
 export const getFormInputs = (formData: FormData, index: number) => {
   const type = formData.get(`${index}-type`) as LogType;
@@ -93,16 +82,6 @@ export const submitMultiPart = async (
 
     if (inputs.length == 0) {
       throw noLogError;
-    }
-
-    if (type == 'P') {
-      const firstInput = inputs[0];
-      if (firstInput != null) {
-        const magic = await getFileHeader(firstInput);
-        if (isPcapNg(magic)) {
-          throw pcapNgError;
-        }
-      }
     }
 
     const subTypes: string[] = [];
