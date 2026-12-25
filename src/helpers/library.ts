@@ -4,13 +4,21 @@ import type {
   LogType,
   MultiIndexLine,
 } from '~/@types/uecapabilityparser';
+import { hideRejectedDescriptions } from './description';
 
 export type LibraryItem = (IndexLine | MultiIndexLine) & {
   logTypes: LogType[];
 };
 
 /** Items to show, newest first. Items that are part of a multi item are hidden. */
-export function getLibraryItems(library: LibraryIndex): LibraryItem[] {
+export async function getLibraryItems(
+  library: LibraryIndex,
+): Promise<LibraryItem[]> {
+  // Before the search, or they would be found by their words
+  await hideRejectedDescriptions([
+    ...library.items,
+    ...(library.multiItems ?? []),
+  ]);
   const itemsById = new Map(library.items.map((item) => [item.id, item]));
   const multiItemsToShow: LibraryItem[] = [];
   const hiddenIds = new Set<string>();
