@@ -353,8 +353,11 @@ function getScopes(
     components.some((it) => scopes[id].has(it, direction)),
   );
   const both = (a: string, b: string) => used.includes(a) && used.includes(b);
-  const bands = [...new Set(components.map(bandName))].sort((a, b) =>
-    collator.compare(a.replace('n', ''), b.replace('n', '')),
+  // LTE bands first, then the NR ones
+  const bands = [false, true].flatMap((nr) =>
+    [...new Set(components.filter((it) => it.nr === nr).map(bandName))].sort(
+      collator.compare,
+    ),
   );
   return [
     ...used.filter(
@@ -424,8 +427,17 @@ export function getFilterChoices(combos: ComboComponents[]): FilterChoices {
 
 export const isBandScope = (scope: string) => !(scope in scopes);
 
-export function getScopeLabel(scope: string, direction?: 'dl' | 'ul') {
-  const { label, labelUl } = scopes[scope] ?? { label: scope };
+export function getScopeLabel(
+  scope: string,
+  type: ComboType,
+  direction?: 'dl' | 'ul',
+) {
+  if (isBandScope(scope)) {
+    // As in the table, only EN-DC needs to tell LTE and NR bands apart
+    if (type !== 'endc') return scope.replace('n', '');
+    return scope.startsWith('n') ? scope : `B${scope}`;
+  }
+  const { label, labelUl } = scopes[scope];
   return (direction === 'ul' && labelUl) || label;
 }
 

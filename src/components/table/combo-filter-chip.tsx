@@ -222,11 +222,7 @@ export default component$((props: Props) => {
   const scopeOptions = withSelected(props.scopes, filter.scope).map(
     (value) => ({
       value,
-      // As in the table, only EN-DC needs to mark the NR bands
-      label:
-        type !== 'endc' && isBandScope(value)
-          ? value.replace('n', '')
-          : getScopeLabel(value, direction),
+      label: getScopeLabel(value, type, direction),
     }),
   );
 
