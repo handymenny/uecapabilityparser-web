@@ -314,14 +314,14 @@ const scopes: Record<
     label: 'all low bands',
     has: isLow,
   },
-  lte: { label: 'LTE only', has: ({ nr }) => !nr },
-  nr: { label: 'NR only', has: ({ nr }) => nr },
+  lte: { label: 'any LTE band', has: ({ nr }) => !nr },
+  nr: { label: 'any NR band', has: ({ nr }) => nr },
   fr1: {
-    label: 'FR1 only',
+    label: 'any FR1 band',
     has: ({ component, nr }) => nr && !isFr2Band(component.band),
   },
   fr2: {
-    label: 'FR2 only',
+    label: 'any FR2 band',
     has: ({ component, nr }) => nr && isFr2Band(component.band),
   },
 };
