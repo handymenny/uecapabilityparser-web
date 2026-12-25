@@ -28,7 +28,7 @@ const hexToUint8Array = (hex: string) => {
 
 const textToFile = (type: string, data: string) => {
   const binaryTypes = ['E', 'SHLTE', 'SHNR', 'P', 'DLF', 'QMDL', 'HDF', 'SDM'];
-  if (type in binaryTypes) {
+  if (binaryTypes.includes(type)) {
     const uint8 = hexToUint8Array(data);
     return new File([uint8], '');
   } else {
