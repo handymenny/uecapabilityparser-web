@@ -2,6 +2,7 @@ import { component$, useVisibleTask$, useSignal } from '@builder.io/qwik';
 import { Link } from '@builder.io/qwik-city';
 import { InfoIcon } from 'qwik-feather-icons';
 import { StatusHelper } from '~/helpers/status';
+import ThemeToggle from './theme-toggle';
 
 export default component$(() => {
   const getUrlFromVersion = (version: string) => {
@@ -65,7 +66,7 @@ export default component$(() => {
   const hasInfo = version.value !== undefined || !!credit;
 
   return (
-    <header class="flex items-center justify-between gap-x-3 bg-black px-5 py-2">
+    <header class="flex items-center justify-between gap-x-3 bg-black px-5 py-2 dark:bg-zinc-950">
       <div>
         <Link
           class="text-xl text-white hover:underline active:underline"
@@ -95,7 +96,7 @@ export default component$(() => {
             <div
               id="header-info"
               popover="auto"
-              class="fixed inset-auto top-12 right-5 max-w-[calc(100vw-2.5rem)] border-2 border-solid border-gray-500 bg-black px-4 py-2 text-white sm:hidden"
+              class="fixed inset-auto top-12 right-5 max-w-[calc(100vw-2.5rem)] border-2 border-solid border-gray-500 bg-black px-4 py-2 text-white sm:hidden dark:border-zinc-600 dark:bg-zinc-950"
             >
               {version.value !== undefined && (
                 <p class="my-1">Version {versionLink()}</p>
@@ -104,6 +105,7 @@ export default component$(() => {
             </div>
           </>
         )}
+        <ThemeToggle />
       </div>
     </header>
   );

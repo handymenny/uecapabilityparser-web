@@ -34,3 +34,7 @@
 :where([data-theme='dark']) span[class*='B'] {
   -webkit-text-fill-color: oklch(from currentColor max(l, 0.61 + l * 0.15) c h);
 }
+
+[data-theme-locked] .theme-toggle {
+  display: none;
+}
