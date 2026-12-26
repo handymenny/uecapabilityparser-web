@@ -15,6 +15,7 @@ import Title from '~/components/header/title';
 import Alert from '~/components/modal/alert';
 import CircleSpinner from '~/components/spinner/circle-spinner';
 import { AlertException, markdownToHtml } from '~/helpers/alert';
+import { getWordTypes } from '~/helpers/description';
 import { Endpoints } from '~/helpers/endpoints';
 import { getLibraryItems } from '~/helpers/library';
 
@@ -25,6 +26,8 @@ export default component$(() => {
     const url = Endpoints.STORE + 'list';
 
     try {
+      // In parallel with the list, that needs them
+      getWordTypes();
       const response = await axios.get(url);
       return getLibraryItems(response.data as LibraryIndex);
     } catch (err: any) {

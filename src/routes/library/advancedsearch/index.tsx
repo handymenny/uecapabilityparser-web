@@ -16,6 +16,7 @@ import Alert from '~/components/modal/alert';
 import AdvancedsearchForm from '~/components/search/advancedsearch-form';
 import CircleSpinner from '~/components/spinner/circle-spinner';
 import { AlertException, markdownToHtml } from '~/helpers/alert';
+import { getWordTypes } from '~/helpers/description';
 import { Endpoints } from '~/helpers/endpoints';
 import { getLibraryItems } from '~/helpers/library';
 import { StatusHelper } from '~/helpers/status';
@@ -34,6 +35,8 @@ export default component$(() => {
         throw 'Advanced search is not available';
       }
 
+      // In parallel with the list, that needs them
+      getWordTypes();
       const response = await axios.post(url, query);
       return getLibraryItems(response.data as LibraryIndex);
     } catch (err: any) {

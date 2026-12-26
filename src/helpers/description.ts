@@ -11,7 +11,7 @@ const normalize = (text: string) =>
 let wordTypes: Promise<Map<string, string>> | undefined;
 
 /** Word to type: blocked, generic or sequence. Empty if it can't be loaded */
-const getWordTypes = () =>
+export const getWordTypes = () =>
   (wordTypes ??= (
     wordsUrl ? axios.get<string>(wordsUrl, { timeout: 5000 }) : Promise.reject()
   )
@@ -22,41 +22,60 @@ const getWordTypes = () =>
         new Map(lines.map((it) => it.trim().split(' ') as [string, string])),
     ));
 
+const getTypeOf = (types: Map<string, string>) => (word: string) =>
+  variants(word)
+    .map((it) => types.get(it))
+    .find((it) => it);
+
+const getWords = (text: string) => [
+  ...new Set(normalize(text).match(/[\p{L}\p{N}]+/gu)),
+];
+
+/** Fewer digits can be an IMEI or a build number */
+const isLog = (text: string) =>
+  /^[\da-f]{64,}$/i.test(text.replace(/0x|[\s,;:-]/gi, ''));
+
+const isTooLong = (text: string) => maxLength > 0 && text.length > maxLength;
+
+async function hasBlockedWord(text: string) {
+  const typeOf = getTypeOf(await getWordTypes());
+  return getWords(text).some((it) => typeOf(it) === 'blocked');
+}
+
+/** Slow, it goes through the whole list of words */
+async function isBadQuality(text: string) {
+  const types = await getWordTypes();
+  const typeOf = getTypeOf(types);
+  const sequences = [...types.keys()].filter((it) => typeOf(it) === 'sequence');
+  const score = getWords(text)
+    .filter((it) => typeOf(it) !== 'generic')
+    .filter((it) => it.length < 3 || !sequences.some((seq) => seq.includes(it)))
+    .reduce((sum, it) => sum + scoreWord(it), 0);
+  return score < minScore;
+}
+
 /** An error prevents the submit, a hint asks for a better description */
 export async function checkDescription(
   description: string,
 ): Promise<{ error?: string; hint?: string }> {
   const text = description.trim();
-  // Fewer digits can be an IMEI or a build number
-  if (/^[\da-f]{64,}$/i.test(text.replace(/0x|[\s,;:-]/gi, ''))) {
+  if (isLog(text)) {
     return { error: 'This looks like a log, paste it in the box below' };
   }
-  if (maxLength && text.length > maxLength) {
+  if (isTooLong(text)) {
     return {
       error: `The description is too long, the limit is ${maxLength} characters`,
     };
   }
-
-  const types = await getWordTypes();
-  const typeOf = (word: string) =>
-    variants(word)
-      .map((it) => types.get(it))
-      .find((it) => it);
-  const words = [...new Set(normalize(text).match(/[\p{L}\p{N}]+/gu))];
-  if (words.some((it) => typeOf(it) === 'blocked')) {
+  if (await hasBlockedWord(text)) {
     return { error: "This description isn't allowed" };
   }
-
-  const sequences = [...types.keys()].filter((it) => typeOf(it) === 'sequence');
-  const score = words
-    .filter((it) => typeOf(it) !== 'generic')
-    .filter((it) => it.length < 3 || !sequences.some((seq) => seq.includes(it)))
-    .reduce((sum, it) => sum + scoreWord(it), 0);
-  return score < minScore
-    ? {
-        hint: 'Can you describe the log better? E.g. device model, firmware version, carrier',
-      }
-    : {};
+  if (await isBadQuality(text)) {
+    return {
+      hint: 'Can you describe the log better? E.g. device model, firmware version, carrier',
+    };
+  }
+  return {};
 }
 
 const letters: Record<string, string> = {
@@ -94,7 +113,10 @@ function scoreWord(word: string) {
 export const hideRejectedDescriptions = (items: { description?: string }[]) =>
   Promise.all(
     items.map(async (it) => {
-      if (it.description && (await checkDescription(it.description)).error) {
+      const text = it.description?.trim();
+      if (!text) return;
+      // The length first, the other checks are slow on long texts
+      if (isTooLong(text) || isLog(text) || (await hasBlockedWord(text))) {
         it.description = '';
       }
     }),
