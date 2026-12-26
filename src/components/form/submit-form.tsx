@@ -70,13 +70,18 @@ export default component$(() => {
     checking.value = true;
     // Checked before the warnings, as it can't be submitted anyway
     const formData = new FormData(form);
+    // Asked only on submit, to not show too many messages while filling the form
+    const hints: string[] = [];
     for (let index = 0; index < count.value; index++) {
       const description = formData.get(`${index}-description`) as string;
-      const { error } = await checkDescription(description);
+      const { error, hint } = await checkDescription(description);
       if (error) {
         checking.value = false;
         const prefix = count.value > 1 ? `Log ${index + 1}: ` : '';
         throw new AlertException(prefix + error);
+      }
+      if (hint) {
+        hints.push(count.value > 1 ? `Log ${index + 1}: ${hint}` : hint);
       }
     }
     const supportedTypes = getSupportedLogTypeOptions(
@@ -90,6 +95,7 @@ export default component$(() => {
       console.error(error);
       warnings.value = [];
     }
+    warnings.value = [...warnings.value, ...hints];
     checking.value = false;
     if (warnings.value.length > 0) {
       showWarnings.value = true;
