@@ -99,7 +99,7 @@ export default component$((props: Props) => {
       {isDetectedType.value && (
         <p
           role="status"
-          class="mt-2 border-2 border-solid border-green-600 bg-green-50 p-2 text-sm"
+          class="mt-2 border-2 border-solid border-green-600 bg-green-50 p-2 text-sm dark:border-green-600/50 dark:bg-green-600/10"
         >
           Log type detected from the input, change it if it's wrong.
         </p>
@@ -107,7 +107,7 @@ export default component$((props: Props) => {
       {warning && (
         <p
           role="alert"
-          class="mt-2 border-2 border-solid border-yellow-500 bg-yellow-50 p-2 text-sm [&_a]:underline"
+          class="mt-2 border-2 border-solid border-yellow-500 bg-yellow-50 p-2 text-sm dark:border-yellow-500/50 dark:bg-yellow-500/10 [&_a]:underline"
           dangerouslySetInnerHTML={markdownToHtml(warning)}
         />
       )}

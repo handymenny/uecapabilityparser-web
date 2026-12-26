@@ -53,7 +53,7 @@ export default component$((props: Props) => {
         }}
         // Disable spell check as it causes huge cpu spikes on chromium browsers
         spellcheck={false}
-        class={`appearance-none border-2 border-solid border-gray-500 bg-white p-2 placeholder:text-gray-400 focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:bg-gray-300 disabled:opacity-70 ${halfHeightCssClass} ${hiddenCssClass}`}
+        class={`appearance-none border-2 border-solid border-gray-500 bg-white p-2 placeholder:text-gray-400 focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:bg-gray-300 disabled:opacity-70 dark:border-zinc-700 dark:bg-zinc-800 dark:placeholder:text-zinc-400 dark:disabled:bg-zinc-700 ${halfHeightCssClass} ${hiddenCssClass}`}
         name={name}
         disabled={disabled}
       />

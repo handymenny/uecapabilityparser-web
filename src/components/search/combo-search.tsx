@@ -23,7 +23,9 @@ export default component$((props: Props) => {
         {label}
       </label>
       <div
-        class={'border-2 border-solid border-gray-500 px-4'}
+        class={
+          'border-2 border-solid border-gray-500 px-4 dark:border-zinc-700'
+        }
         id={`combo-${suffix}`}
       >
         <NumberInput

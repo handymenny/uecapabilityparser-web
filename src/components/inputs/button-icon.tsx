@@ -19,7 +19,7 @@ export default component$((props: Props) => {
     >
       <button
         type={type}
-        class={`appearance-none p-[5.6px] focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:bg-gray-300 disabled:opacity-70`}
+        class={`appearance-none p-[5.6px] focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:bg-gray-300 disabled:opacity-70 dark:disabled:bg-zinc-700`}
         disabled={disabled}
         onClick$={onClick$}
         aria-label={label}

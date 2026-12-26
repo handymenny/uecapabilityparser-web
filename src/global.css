@@ -18,3 +18,10 @@
     cursor: pointer;
   }
 }
+
+/* Dark mode is enabled by data-theme on <html>, set before the first paint */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
