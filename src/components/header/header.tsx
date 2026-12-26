@@ -1,5 +1,6 @@
 import { component$, useVisibleTask$, useSignal } from '@builder.io/qwik';
 import { Link } from '@builder.io/qwik-city';
+import { InfoIcon } from 'qwik-feather-icons';
 import { StatusHelper } from '~/helpers/status';
 
 export default component$(() => {
@@ -41,8 +42,30 @@ export default component$(() => {
   const credit = import.meta.env.PUBLIC_CREDIT;
   const creditUrl = import.meta.env.PUBLIC_CREDIT_URL;
 
+  const versionLink = (css = '') =>
+    version.value !== undefined && (
+      <a
+        class={`hover:underline active:underline ${css}`}
+        target="_blank"
+        href={getUrlFromVersion(version.value)}
+      >
+        {getShortVersion(version.value)}
+      </a>
+    );
+  const creditLink = (css = '') =>
+    credit && (
+      <a
+        class={`text-white hover:underline active:underline ${css}`}
+        href={creditUrl}
+        target="_blank"
+      >
+        {credit}
+      </a>
+    );
+  const hasInfo = version.value !== undefined || !!credit;
+
   return (
-    <header class="flex justify-between bg-black px-5 py-2">
+    <header class="flex items-center justify-between gap-x-3 bg-black px-5 py-2">
       <div>
         <Link
           class="text-xl text-white hover:underline active:underline"
@@ -51,23 +74,37 @@ export default component$(() => {
         >
           UE Capability Parser
         </Link>
-        {version.value !== undefined && (
-          <a
-            class="ml-0.5 align-super text-sm text-gray-300 hover:underline active:underline"
-            target="_blank"
-            href={getUrlFromVersion(version.value)}
-          >
-            {getShortVersion(version.value)}
-          </a>
+        <span class="max-sm:hidden">
+          {versionLink('ml-0.5 align-super text-sm text-gray-300')}
+        </span>
+      </div>
+      <div class="flex items-center gap-x-3">
+        <span class="max-sm:hidden">{creditLink('text-xl')}</span>
+        {/* Small screens have no room for the version and the credit */}
+        {hasInfo && (
+          <>
+            <button
+              type="button"
+              class="text-white focus:ring-3 focus:ring-gray-400 focus:outline-hidden sm:hidden"
+              title="Info"
+              aria-label="Info"
+              popovertarget="header-info"
+            >
+              <InfoIcon />
+            </button>
+            <div
+              id="header-info"
+              popover="auto"
+              class="fixed inset-auto top-12 right-5 max-w-[calc(100vw-2.5rem)] border-2 border-solid border-gray-500 bg-black px-4 py-2 text-white sm:hidden"
+            >
+              {version.value !== undefined && (
+                <p class="my-1">Version {versionLink()}</p>
+              )}
+              {credit && <p class="my-1">{creditLink()}</p>}
+            </div>
+          </>
         )}
       </div>
-      <a
-        class="text-xl text-white hover:underline active:underline"
-        href={creditUrl}
-        target="_blank"
-      >
-        {credit}
-      </a>
     </header>
   );
 });
