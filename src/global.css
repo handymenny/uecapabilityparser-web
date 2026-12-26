@@ -25,3 +25,12 @@
 [data-theme='dark'] {
   color-scheme: dark;
 }
+
+/*
+ * Lighten the darker bands to at least 4.5:1 contrast on the page background,
+ * keeping their hue.
+ * Band classes are the only ones with a "B".
+ */
+:where([data-theme='dark']) span[class*='B'] {
+  -webkit-text-fill-color: oklch(from currentColor max(l, 0.61 + l * 0.15) c h);
+}
