@@ -28,7 +28,7 @@ export default component$((props: Props) => {
         type="text"
         id={id}
         placeholder={placeholder}
-        class={`h-full w-full appearance-none border-2 border-solid border-black bg-white p-2 pl-[40px] text-lg placeholder:text-gray-400 focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:bg-gray-300 disabled:opacity-70 dark:border-zinc-600 dark:bg-zinc-800 dark:placeholder:text-zinc-400 dark:disabled:bg-zinc-700 ${hiddenCssClass}`}
+        class={`h-full w-full appearance-none border-2 border-solid border-black bg-white p-2 pl-10 text-lg placeholder:text-gray-400 focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:bg-gray-300 disabled:opacity-70 dark:border-zinc-600 dark:bg-zinc-800 dark:placeholder:text-zinc-400 dark:disabled:bg-zinc-700 ${hiddenCssClass}`}
         name={name}
         disabled={disabled}
         onKeyUp$={(_, currentTarget) => {

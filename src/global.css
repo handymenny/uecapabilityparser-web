@@ -28,6 +28,16 @@
   --spacing-textarea-half: max(10rem, 20svh);
 }
 
+/*
+ * Above 2560px everything in rem grows with the screen, at half its pace:
+ * 16px at 2560px, 20px at 3840px.
+ */
+@layer base {
+  html {
+    font-size: max(100%, 50% + 0.3125vw);
+  }
+}
+
 /* Tailwind CSS v4 uses the default cursor on buttons */
 @layer base {
   button:not(:disabled),

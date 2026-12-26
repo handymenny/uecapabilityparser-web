@@ -10,7 +10,7 @@ interface Props {
 export default component$((props: Props) => {
   return (
     <Modal.Root bind:show={props.show} alert={true} class="p-2">
-      <Modal.Panel class="m-auto max-w-sm p-[28px] backdrop:backdrop-blur-sm backdrop:backdrop-brightness-50 sm:max-w-md lg:max-w-lg dark:bg-zinc-800 dark:text-zinc-50">
+      <Modal.Panel class="m-auto max-w-sm p-7 backdrop:backdrop-blur-sm backdrop:backdrop-brightness-50 sm:max-w-md lg:max-w-lg dark:bg-zinc-800 dark:text-zinc-50">
         <header>
           <div class="flex justify-between">
             <h2 class="text-xl font-bold">{props.title}</h2>
