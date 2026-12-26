@@ -11,7 +11,7 @@ const normalize = (text: string) =>
 let wordTypes: Promise<Map<string, string>> | undefined;
 
 /** Word to type: blocked, generic or sequence. Empty if it can't be loaded */
-const getWordTypes = () =>
+export const getWordTypes = () =>
   (wordTypes ??= (
     wordsUrl ? axios.get<string>(wordsUrl, { timeout: 5000 }) : Promise.reject()
   )
