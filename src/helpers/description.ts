@@ -72,7 +72,7 @@ export async function checkDescription(
   }
   if (await isBadQuality(text)) {
     return {
-      hint: 'Please, add more details to the description, e.g. device model, firmware version, carrier',
+      hint: 'Add the device model, firmware version or carrier.',
     };
   }
   return {};
