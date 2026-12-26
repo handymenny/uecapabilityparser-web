@@ -103,7 +103,7 @@ export default component$(({ capabilities, inputs }: Props) => {
         )}
         <div
           class={
-            'mx-auto grid w-full max-w-page grid-cols-3 gap-x-5 gap-y-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7'
+            'mx-auto grid w-full max-w-page grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-[repeat(auto-fill,--spacing(48))]'
           }
         >
           {csvButtons.map(({ label, type }) => (
