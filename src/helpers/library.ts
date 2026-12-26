@@ -14,11 +14,6 @@ export type LibraryItem = (IndexLine | MultiIndexLine) & {
 export async function getLibraryItems(
   library: LibraryIndex,
 ): Promise<LibraryItem[]> {
-  // Before the search, or they would be found by their words
-  await hideRejectedDescriptions([
-    ...library.items,
-    ...(library.multiItems ?? []),
-  ]);
   const itemsById = new Map(library.items.map((item) => [item.id, item]));
   const multiItemsToShow: LibraryItem[] = [];
   const hiddenIds = new Set<string>();
@@ -37,9 +32,11 @@ export async function getLibraryItems(
     .filter(({ id }) => !hiddenIds.has(id))
     .map((item) => ({ ...item, logTypes: getLogTypes([item]) }));
 
-  return [...itemsToShow, ...multiItemsToShow].sort(
-    (a, b) => b.timestamp - a.timestamp,
-  );
+  const result = [...itemsToShow, ...multiItemsToShow];
+  // Before the search, or they would be found by their words. Not the hidden
+  // items: they are most of the library.
+  await hideRejectedDescriptions(result);
+  return result.sort((a, b) => b.timestamp - a.timestamp);
 }
 
 /** Distinct log types, empty if the server doesn't return them */
