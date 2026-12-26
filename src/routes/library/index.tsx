@@ -36,11 +36,8 @@ export default component$(() => {
   });
 
   const resultData = useResource$(({ track }) => {
-    track(() => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-      documentReady.value;
-    });
-    if (isServer) return;
+    // Or it'd be downloaded twice after a navigation. Never true on the server.
+    if (!track(() => documentReady.value)) return;
     return getList();
   });
 
@@ -86,6 +83,18 @@ export default component$(() => {
 
 export const head: DocumentHead = {
   title: 'Library - UE Capability Parser Web',
+  // Request the list before the scripts load. Static page only: after a
+  // navigation they are already loaded, and a preload could duplicate the request.
+  links: isServer
+    ? [
+        {
+          rel: 'preload',
+          as: 'fetch',
+          href: Endpoints.STORE + 'list',
+          crossorigin: 'anonymous',
+        },
+      ]
+    : [],
   meta: [
     {
       name: 'description',
