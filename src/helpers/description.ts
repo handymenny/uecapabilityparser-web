@@ -22,6 +22,9 @@ export const getWordTypes = () =>
         new Map(lines.map((it) => it.trim().split(' ') as [string, string])),
     ));
 
+const isTooLong = (text: string) =>
+  maxLength > 0 && text.trim().length > maxLength;
+
 /** An error prevents the submit, a hint asks for a better description */
 export async function checkDescription(
   description: string,
@@ -31,7 +34,7 @@ export async function checkDescription(
   if (/^[\da-f]{64,}$/i.test(text.replace(/0x|[\s,;:-]/gi, ''))) {
     return { error: 'This looks like a log, paste it in the box below' };
   }
-  if (maxLength && text.length > maxLength) {
+  if (isTooLong(text)) {
     return {
       error: `The description is too long, the limit is ${maxLength} characters`,
     };
@@ -94,7 +97,12 @@ function scoreWord(word: string) {
 export const hideRejectedDescriptions = (items: { description?: string }[]) =>
   Promise.all(
     items.map(async (it) => {
-      if (it.description && (await checkDescription(it.description)).error) {
+      if (!it.description) return;
+      // The length first, the other checks are slow on long texts
+      if (
+        isTooLong(it.description) ||
+        (await checkDescription(it.description)).error
+      ) {
         it.description = '';
       }
     }),
