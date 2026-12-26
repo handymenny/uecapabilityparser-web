@@ -78,14 +78,35 @@ export function getInputWarning(
   return `This looks like ${label(found)}, but the selected log type is ${label(type)}.`;
 }
 
-/** Warnings (markdown) about all the inputs of the form, without duplicates */
+export interface FormWarning {
+  title: string;
+  /** Markdown */
+  text: string;
+}
+
+/**
+ * More direct than the one under the log type field, as it says what's going to
+ * be read
+ */
+function getMixedWarning(types: string[], type: string): FormWarning {
+  // The first two are enough to understand what's wrong
+  const found = types.includes(type)
+    ? `also seems to contain ${label(types.find((it) => it !== type) ?? types[0])}`
+    : `seems to contain ${types.slice(0, 2).map(label).join(' and ')}`;
+  return {
+    title: 'More than one format found',
+    text: `Only ${label(type)} will be read. The input ${found}.`,
+  };
+}
+
+/** Warnings about all the inputs of the form, without duplicates */
 export async function getFormWarnings(
   form: HTMLFormElement,
   capSize: number,
   supportedTypes: string[],
 ) {
   const formData = new FormData(form);
-  const warnings = new Set<string>();
+  const warnings = new Map<string, FormWarning>();
 
   for (let index = 0; index < capSize; index++) {
     const { type, inputs, inputEnDc, inputNr } = await getFormInputs(
@@ -103,11 +124,18 @@ export async function getFormWarnings(
 
       const detection = await detectInputs(files);
       const pasted = files[0].name === '';
-      const warning = getInputWarning(detection, type, supportedTypes, pasted);
-      if (!warning) continue;
+      let warning: FormWarning;
+      if (detection.issue === 'mixed') {
+        warning = getMixedWarning(detection.types, type);
+      } else {
+        const text = getInputWarning(detection, type, supportedTypes, pasted);
+        if (!text) continue;
+        warning = { title: 'Check the input', text };
+      }
       // The form can have many logs, say which one it is
-      warnings.add(capSize > 1 ? `Log ${index + 1}: ${warning}` : warning);
+      if (capSize > 1) warning.title = `Log ${index + 1}: ${warning.title}`;
+      warnings.set(`${warning.title}\n${warning.text}`, warning);
     }
   }
-  return [...warnings];
+  return [...warnings.values()];
 }

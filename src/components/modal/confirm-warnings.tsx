@@ -3,23 +3,25 @@ import type { PropFunction, Signal } from '@builder.io/qwik';
 import Alert from './alert';
 import Button from '~/components/inputs/button';
 import { markdownToHtml } from '~/helpers/alert';
+import type { FormWarning } from '~/helpers/input-warning';
 
 interface Props {
   show: Signal<boolean>;
-  /** Markdown */
-  warnings: string[];
+  warnings: FormWarning[];
   onConfirm$: PropFunction<() => void>;
 }
 
 export default component$(({ show, warnings, onConfirm$ }: Props) => {
   return (
-    <Alert show={show} title="Are you sure?">
+    <Alert show={show} title="Check before submitting">
       {warnings.map((it) => (
-        <p
-          key={it}
-          class="mb-2 [&_a]:underline"
-          dangerouslySetInnerHTML={markdownToHtml(it)}
-        />
+        <div key={it.title + it.text} class="mb-3">
+          <h3 class="font-bold">{it.title}</h3>
+          <p
+            class="[&_a]:underline"
+            dangerouslySetInnerHTML={markdownToHtml(it.text)}
+          />
+        </div>
       ))}
       <div class="flex gap-x-4 dark:[&_button]:bg-zinc-700">
         <Button

@@ -8,7 +8,7 @@ import CircleSpinner from '../spinner/circle-spinner';
 import Title from '../header/title';
 import { StatusHelper } from '~/helpers/status';
 import { submitMultiPart } from '~/helpers/submit';
-import { getFormWarnings } from '~/helpers/input-warning';
+import { getFormWarnings, type FormWarning } from '~/helpers/input-warning';
 import { getSupportedLogTypeOptions } from '~/helpers/logtypes';
 import ConfirmWarnings from '../modal/confirm-warnings';
 import { AlertException } from '~/helpers/alert';
@@ -23,7 +23,7 @@ export default component$(() => {
   const formRef = useSignal<HTMLFormElement>();
   const checking = useSignal(false);
   const showWarnings = useSignal(false);
-  const warnings = useSignal<string[]>([]);
+  const warnings = useSignal<FormWarning[]>([]);
 
   const submitFun = $(async (form: HTMLFormElement) => {
     if (submitting.value) return;
@@ -71,7 +71,7 @@ export default component$(() => {
     // Checked before the warnings, as it can't be submitted anyway
     const formData = new FormData(form);
     // Asked only on submit, to not show too many messages while filling the form
-    const hints: string[] = [];
+    const hints: FormWarning[] = [];
     for (let index = 0; index < count.value; index++) {
       const description = formData.get(`${index}-description`) as string;
       const { error, hint } = await checkDescription(description);
@@ -81,7 +81,8 @@ export default component$(() => {
         throw new AlertException(prefix + error);
       }
       if (hint) {
-        hints.push(count.value > 1 ? `Log ${index + 1}: ${hint}` : hint);
+        const prefix = count.value > 1 ? `Log ${index + 1}: ` : '';
+        hints.push({ title: `${prefix}Description lacks details`, text: hint });
       }
     }
     const supportedTypes = getSupportedLogTypeOptions(
