@@ -28,7 +28,7 @@ export default component$((props: Props) => {
   const id = `text-input-${randId}`;
   const timer = useSignal<number>();
   const hiddenCssClass = hidden ? 'hidden' : '';
-  const halfHeightCssClass = halfHeight ? 'h-40' : 'h-72';
+  const halfHeightCssClass = halfHeight ? 'h-textarea-half' : 'h-textarea';
 
   return (
     <div class="relative flex flex-col">

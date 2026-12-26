@@ -20,6 +20,12 @@
 
   /* Pages with tables and grids */
   --container-page: max(80rem, 85vw);
+  /* Forms, always in a single column */
+  --container-form: max(42rem, 50vw);
+
+  /* Text areas. 32rem is the rest of the parser page, so it fills the screen */
+  --spacing-textarea: max(12rem, 100svh - 32rem);
+  --spacing-textarea-half: max(10rem, 20svh);
 }
 
 /* Tailwind CSS v4 uses the default cursor on buttons */
