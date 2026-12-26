@@ -19,9 +19,9 @@ export default component$(() => {
   );
 
   return (
-    <div class="flex min-h-screen flex-col bg-gray-100 dark:bg-zinc-900 dark:text-zinc-50">
+    <div class="flex min-h-dvh flex-col bg-gray-100 dark:bg-zinc-900 dark:text-zinc-50">
       <Header />
-      <main class="flex flex-1 flex-col justify-center px-10 py-4 sm:px-12">
+      <main class="flex flex-1 flex-col justify-center px-5 py-4 sm:px-12">
         <Slot />
         <Alert title="Error" show={showAlert}>
           <p dangerouslySetInnerHTML={alertMessage.value} />
