@@ -72,7 +72,7 @@ export default component$(({ capabilitiesList, groupDescription }: Props) => {
           (capabilitiesSelector.length < 2 ? 'hidden' : '')
         }
       >
-        <div class="mx-auto w-full max-w-7xl">
+        <div class="mx-auto w-full max-w-page">
           <SelectInput
             label="Select log"
             options={capabilitiesSelector}

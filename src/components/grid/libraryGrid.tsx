@@ -86,7 +86,7 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
   );
 
   return (
-    <div class={'mx-auto w-full max-w-7xl'}>
+    <div class={'mx-auto w-full max-w-page'}>
       <div class="flex flex-wrap-reverse gap-x-4 sm:flex-nowrap">
         {advancedSearchMode == true || (
           <div class={'w-full sm:w-auto'}>
@@ -116,7 +116,7 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
       </div>
       <div
         class={
-          'grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
+          'grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 3xl:grid-cols-6 4xl:grid-cols-8'
         }
       >
         {advancedSearchMode == true || (
