@@ -19,6 +19,7 @@ export function getInputWarning(
   type: string,
   supportedTypes: string[],
   pasted = false,
+  detected = false,
 ): string | undefined {
   switch (issue) {
     case 'preprocessor':
@@ -32,6 +33,10 @@ export function getInputWarning(
     case 'document':
       return 'This is a document, not a log. Upload the original log instead.';
     case 'mixed':
+      // A single message, instead of also saying that the type was detected
+      if (detected) {
+        return `Log type detected from the input, but it may also contain other formats, like ${label(types.find((it) => it !== type) ?? types[0])}. Only the selected one will be read.`;
+      }
       // The first two are enough to understand what's wrong
       return `The input may contain different formats, like ${types.slice(0, 2).map(label).join(' and ')}. If so, only the format of the selected log type will be read.`;
   }

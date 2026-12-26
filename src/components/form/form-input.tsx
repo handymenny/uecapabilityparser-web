@@ -80,7 +80,13 @@ export default component$((props: Props) => {
 
   const warning =
     detection &&
-    getInputWarning(detection, type.value, supportedTypes, !detections.file);
+    getInputWarning(
+      detection,
+      type.value,
+      supportedTypes,
+      !detections.file,
+      isDetectedType.value,
+    );
 
   return (
     <>
@@ -96,7 +102,7 @@ export default component$((props: Props) => {
           isDetectedType.value = false;
         }}
       />
-      {isDetectedType.value && (
+      {isDetectedType.value && !warning && (
         <p
           role="status"
           class="mt-2 border-2 border-solid border-green-600 bg-green-50 p-2 text-sm dark:border-green-600/50 dark:bg-green-600/10"
