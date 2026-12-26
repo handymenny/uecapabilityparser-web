@@ -25,17 +25,19 @@ export default component$(({ capabilities, title }: Props) => {
           <summary class="mt-5 text-[1.2rem]/7 font-bold">
             {group.title}
           </summary>
-          <table class="w-full table-auto border-collapse border border-gray-500 text-left">
+          <table class="w-full table-auto border-collapse border border-gray-500 text-left dark:border-zinc-700">
             <tbody class="align-text-top">
               {group.features.map(({ label, values, lteBands }) => (
                 <tr key={label}>
-                  <th class="w-2/5 border-collapse border border-gray-500 p-1.5 sm:w-72">
+                  <th class="w-2/5 border-collapse border border-gray-500 p-1.5 sm:w-72 dark:border-zinc-700">
                     {label}
                   </th>
                   <td
                     class={
-                      'border-collapse border border-gray-500 p-1.5' +
-                      (values.length === 0 ? ' text-gray-500' : '')
+                      'border-collapse border border-gray-500 p-1.5 dark:border-zinc-700' +
+                      (values.length === 0
+                        ? ' text-gray-500 dark:text-zinc-400'
+                        : '')
                     }
                   >
                     {values.length === 0

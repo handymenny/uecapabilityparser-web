@@ -21,7 +21,7 @@ export default component$(({ show, warnings, onConfirm$ }: Props) => {
           dangerouslySetInnerHTML={markdownToHtml(it)}
         />
       ))}
-      <div class="flex gap-x-4">
+      <div class="flex gap-x-4 dark:[&_button]:bg-zinc-700">
         <Button
           type="button"
           label="Go back"

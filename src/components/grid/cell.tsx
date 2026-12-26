@@ -23,8 +23,8 @@ interface Props {
 export default component$((props: Props) => {
   const { label, multilineLabel, logTypes = [], url, Icon, inverted } = props;
   const invertedClass = inverted
-    ? ' border-2 border-solid border-black bg-white text-black'
-    : ' bg-black text-white';
+    ? ' border-2 border-solid border-black dark:border-zinc-600 bg-white dark:bg-zinc-800 text-black dark:text-zinc-50'
+    : ' bg-black dark:bg-zinc-800 dark:inset-ring dark:inset-ring-zinc-600 text-white';
   const maxTextLen = 150;
 
   const outputRef = useSignal<Element>();
@@ -86,7 +86,7 @@ export default component$((props: Props) => {
         {multilineLabel && label && <br />}
         <span>{label}</span>
         {logTypes.length > 0 && (
-          <div class="text-sm text-gray-400">
+          <div class="text-sm text-gray-400 dark:text-zinc-400">
             {logTypeToString(logTypes[0])}
             {logTypes.length > 1 && ` +${logTypes.length - 1}`}
           </div>

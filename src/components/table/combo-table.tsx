@@ -170,14 +170,14 @@ export default component$((props: Props) => {
           />
         )}
       </div>
-      <table class="w-full table-auto border-collapse border border-gray-500 text-left">
+      <table class="w-full table-auto border-collapse border border-gray-500 text-left dark:border-zinc-700">
         <thead>
           <tr>
             {headers.map(
               (header, columnIndex) =>
                 !emptyColumns[columnIndex] && (
                   <th
-                    class="min-w-20 border-collapse border border-gray-500 p-1.5 align-bottom"
+                    class="min-w-20 border-collapse border border-gray-500 p-1.5 align-bottom dark:border-zinc-700"
                     key={columnIndex}
                     aria-sort={
                       sort.value?.column !== columnIndex
@@ -201,7 +201,7 @@ export default component$((props: Props) => {
                         class={
                           sort.value?.column === columnIndex
                             ? undefined
-                            : 'text-gray-400'
+                            : 'text-gray-400 dark:text-zinc-500'
                         }
                       >
                         {sort.value?.column !== columnIndex
@@ -221,7 +221,7 @@ export default component$((props: Props) => {
                             .toUpperCase()
                             .trim();
                         }}
-                        class="float-bottom mt-1 w-full appearance-none border border-solid border-gray-500 bg-white font-normal placeholder:text-gray-400 focus:ring-2 focus:ring-gray-400 focus:outline-hidden"
+                        class="float-bottom mt-1 w-full appearance-none border border-solid border-gray-500 bg-white font-normal placeholder:text-gray-400 focus:ring-2 focus:ring-gray-400 focus:outline-hidden dark:border-zinc-700 dark:bg-zinc-800 dark:placeholder:text-zinc-400"
                       />
                     )}
                   </th>
@@ -238,7 +238,7 @@ export default component$((props: Props) => {
                   (column, columnIndex) =>
                     !emptyColumns[columnIndex] && (
                       <td
-                        class="border-collapse border border-gray-500 p-1.5"
+                        class="border-collapse border border-gray-500 p-1.5 dark:border-zinc-700"
                         key={rowIndex + '-' + columnIndex}
                         dangerouslySetInnerHTML={column[rowIndex]}
                       />

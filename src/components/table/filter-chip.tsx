@@ -31,13 +31,15 @@ export default component$((props: Props) => {
     <div class="group relative flex max-w-full flex-col">
       <div
         class={
-          'flex min-h-10 max-w-full items-stretch border bg-white focus-within:border-gray-500 ' +
-          (error !== undefined ? 'border-red-600' : 'border-gray-300')
+          'flex min-h-10 max-w-full items-stretch border bg-white focus-within:border-gray-500 dark:bg-zinc-800 dark:focus-within:border-zinc-700 ' +
+          (error !== undefined
+            ? 'border-red-600'
+            : 'border-gray-300 dark:border-zinc-700')
         }
       >
         <label
           for={controlId}
-          class="flex shrink-0 items-center bg-gray-200 px-2.5 font-bold"
+          class="flex shrink-0 items-center bg-gray-200 px-2.5 font-bold dark:bg-zinc-700"
         >
           {label}
         </label>
@@ -47,7 +49,7 @@ export default component$((props: Props) => {
         <button
           type="button"
           aria-label={`Remove filter ${fullLabel}`}
-          class="w-8 shrink-0 cursor-pointer text-gray-500 hover:bg-gray-100 hover:text-black focus:ring-2 focus:ring-gray-400 focus:outline-hidden focus:ring-inset"
+          class="w-8 shrink-0 cursor-pointer text-gray-500 hover:bg-gray-100 hover:text-black focus:ring-2 focus:ring-gray-400 focus:outline-hidden focus:ring-inset dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-50"
           onClick$={() => onRemove$()}
         >
           ✕
@@ -57,13 +59,13 @@ export default component$((props: Props) => {
         // Above the table, to not move it when the chip gets or loses the focus
         <div
           id={hintId}
-          class="pointer-events-none absolute top-full left-0 z-10 mt-1 hidden w-max max-w-full border border-gray-300 bg-white px-2 py-1 text-gray-700 shadow-md group-focus-within:block"
+          class="pointer-events-none absolute top-full left-0 z-10 mt-1 hidden w-max max-w-full border border-gray-300 bg-white px-2 py-1 text-gray-700 shadow-md group-focus-within:block dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
         >
           {hint}
         </div>
       )}
       {error !== undefined && (
-        <span id={errorId} class="mt-1 text-red-600">
+        <span id={errorId} class="mt-1 text-red-600 dark:text-red-400">
           {error}
         </span>
       )}

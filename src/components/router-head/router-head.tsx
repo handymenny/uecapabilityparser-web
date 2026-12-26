@@ -1,5 +1,6 @@
 import { component$ } from '@builder.io/qwik';
 import { useDocumentHead, useLocation } from '@builder.io/qwik-city';
+import { themeScript } from '~/helpers/theme';
 
 /**
  * The RouterHead component is placed inside of the document `<head>` element.
@@ -48,6 +49,9 @@ export const RouterHead = component$(() => {
       ))}
 
       {customcss.length > 0 && <link rel="stylesheet" href={customcss} />}
+
+      {/* After custom.css, which can lock the light theme */}
+      <script dangerouslySetInnerHTML={themeScript} />
 
       {customjs.length > 0 && <script src={customjs} />}
     </>

@@ -90,16 +90,16 @@ export default component$(({ filter }: Props) => {
   return (
     <details open={true} class="ml-3">
       <summary class="mt-5 text-[1.2rem]/7 font-bold">Rat: {rat}</summary>
-      <table class="w-full table-auto border-collapse border border-gray-500 text-left">
+      <table class="w-full table-auto border-collapse border border-gray-500 text-left dark:border-zinc-700">
         <tbody class="align-text-top whitespace-pre">
           {data.map(
             (value, index) =>
               value != undefined && (
                 <tr key={index}>
-                  <th class="border-collapse border border-gray-500 p-1.5">
+                  <th class="border-collapse border border-gray-500 p-1.5 dark:border-zinc-700">
                     {header[index]}
                   </th>
-                  <td class="border-collapse border border-gray-500 p-1.5">
+                  <td class="border-collapse border border-gray-500 p-1.5 dark:border-zinc-700">
                     {value}
                   </td>
                 </tr>

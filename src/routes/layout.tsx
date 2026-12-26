@@ -19,7 +19,7 @@ export default component$(() => {
   );
 
   return (
-    <div class="flex min-h-screen flex-col bg-gray-100">
+    <div class="flex min-h-screen flex-col bg-gray-100 dark:bg-zinc-900 dark:text-zinc-50">
       <Header />
       <main class="flex flex-1 flex-col justify-center px-10 py-4 sm:px-12">
         <Slot />
