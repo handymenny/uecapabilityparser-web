@@ -226,6 +226,9 @@ const uint16 = (bytes: Uint8Array, offset: number) =>
 /** Lines of comment in a hexdump */
 const COMMENTS = /^#.*$/gm;
 
+/** Empty lines, comments, or the additional header of the next packet */
+const PACKET_SEPARATOR = /^(?:#.*|\s*)$|(?=0x9801)/m;
+
 /** Hexdump to bytes, the last one can be incomplete */
 const hexToBytes = (text: string) =>
   Uint8Array.from(
@@ -264,8 +267,15 @@ function detectQcDiag(bytes: Uint8Array) {
 
 function detectHex(text: string): Detection {
   const content = 'hex';
-  const type = detectQcDiag(hexToBytes(text.replace(COMMENTS, '')));
-  if (type) return { types: [type], content };
+  const packets = text
+    .split(PACKET_SEPARATOR)
+    .filter((it) => it.trim())
+    .map((it) => detectQcDiag(hexToBytes(it)));
+  // If the first one is unknown, the others can be a part of it
+  if (packets[0]) {
+    const types = packets.filter((it) => it !== undefined);
+    return { types: [...new Set(types)], content };
+  }
   // Most likely a UE capability, but without a header it isn't sure. It can't
   // have comments
   return { types: text.includes('#') ? [] : ['H', 'QLTE', 'QNR'], content };
