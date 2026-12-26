@@ -22,8 +22,19 @@ export interface Detection {
 
 type Format = Pick<Detection, 'types' | 'issue'>;
 
-/** It's only a guess, the start is enough and doesn't slow down big files */
-export const READ_SIZE = 1000;
+/** Enough to know if it's binary, text or a hexdump */
+const HEAD_SIZE = 1000;
+
+/**
+ * Texts and hexdumps can have other formats after the head, but they're
+ * recognized by the start of their lines. It's only a guess, so long lines are
+ * cut
+ */
+const MAX_LINES = 100;
+const MAX_LINE_LENGTH = 300;
+
+/** How much is read at most, to not slow down big files. Includes the cut part */
+export const READ_SIZE = 100_000;
 
 /**
  * Extensions that are enough to know the format. Baseband logs are recognized
@@ -84,8 +95,8 @@ const magics: [string, Format][] = [
 ];
 
 /**
- * What makes a text recognizable, for each type. All the types that match can
- * read the input, the first one is selected.
+ * What makes a text recognizable, for each type. If more than one matches the
+ * input may be mixed, and the first one is selected.
  */
 const textMarkers: [Format, RegExp[]][] = [
   [
@@ -190,13 +201,13 @@ const textMarkers: [Format, RegExp[]][] = [
     [
       // scat
       /\bLTE UE CA Combos Raw:/,
+      // Log code, then its payload. Not the title, tables have it too
+      /^0xB0CD[ \t]+(?:0x)?[\da-f]{2}/im,
       // Hexdump with the log code, or without header and version 41
       /Header:\s+\w\w \w\w CD B0/i,
       /Payload:\s*(?:\w\w\s?\w\w\s?cd\s?b0|29)/i,
     ],
   ],
-  // The title comes with a hexdump, a table or both
-  [{ types: ['QLTE', 'Q'] }, [/0xB0CD\b|LTE RRC Supported CA Combos/]],
   [
     { types: ['QNR'] },
     [
@@ -214,6 +225,9 @@ const uint16 = (bytes: Uint8Array, offset: number) =>
 
 /** Lines of comment in a hexdump */
 const COMMENTS = /^#.*$/gm;
+
+/** Empty lines, comments, or the additional header of the next packet */
+const PACKET_SEPARATOR = /^(?:#.*|\s*)$|(?=0x9801)/m;
 
 /** Hexdump to bytes, the last one can be incomplete */
 const hexToBytes = (text: string) =>
@@ -251,10 +265,28 @@ function detectQcDiag(bytes: Uint8Array) {
   return isLte ? 'QLTE' : undefined;
 }
 
+/** Each type reads only its own format, so more than one means mixed */
+function toDetection(
+  found: string[],
+  content: Detection['content'],
+): Detection {
+  const types = [...new Set(found)];
+  return { types, content, issue: types.length > 1 ? 'mixed' : undefined };
+}
+
 function detectHex(text: string): Detection {
   const content = 'hex';
-  const type = detectQcDiag(hexToBytes(text.replace(COMMENTS, '')));
-  if (type) return { types: [type], content };
+  const packets = text
+    .split(PACKET_SEPARATOR)
+    .filter((it) => it.trim())
+    .map((it) => detectQcDiag(hexToBytes(it)));
+  // If the first one is unknown, the others can be a part of it
+  if (packets[0]) {
+    return toDetection(
+      packets.filter((it) => it !== undefined),
+      content,
+    );
+  }
   // Most likely a UE capability, but without a header it isn't sure. It can't
   // have comments
   return { types: text.includes('#') ? [] : ['H', 'QLTE', 'QNR'], content };
@@ -265,9 +297,21 @@ function detectText(text: string): Detection {
     .filter(([, markers]) => markers.some((it) => it.test(text)))
     .map(([format]) => format);
   const issue = formats.find((it) => it.issue)?.issue;
-  const types = issue ? [] : formats.flatMap((it) => it.types);
-  return { types: [...new Set(types)], content: 'text', issue };
+  if (issue) return { types: [], content: 'text', issue };
+  return toDetection(
+    formats.flatMap((it) => it.types),
+    'text',
+  );
 }
+
+/** The part of a text that is used to recognize it: the head, then the lines */
+const sampleText = (text: string) =>
+  text.slice(0, HEAD_SIZE) +
+  text
+    .slice(HEAD_SIZE)
+    .split('\n', MAX_LINES)
+    .map((it) => it.slice(0, MAX_LINE_LENGTH))
+    .join('\n');
 
 /** Shannon UE cap config, it's a protobuf */
 function detectShannon(bytes: Uint8Array) {
@@ -330,7 +374,7 @@ export async function detectInput(file: File): Promise<Detection> {
     return { ...extensions[extension], content: 'binary' };
   }
 
-  const buffer = await file.slice(0, READ_SIZE).arrayBuffer();
+  const buffer = await file.slice(0, HEAD_SIZE).arrayBuffer();
   const head = new Uint8Array(buffer);
   // In a regex both \r and \n end a line, so \r\n would add empty lines
   const text = new TextDecoder().decode(head).replaceAll('\r\n', '\n');
@@ -349,7 +393,9 @@ export async function detectInput(file: File): Promise<Detection> {
   const isHexdump = /^[\s,x\da-f]*[\da-f][\s,x\da-f]*$/i.test(
     text.replace(COMMENTS, ''),
   );
-  return isHexdump ? detectHex(text) : detectText(text);
+  const longText = await file.slice(0, READ_SIZE).text();
+  const sample = sampleText(longText.replaceAll('\r\n', '\n'));
+  return isHexdump ? detectHex(sample) : detectText(sample);
 }
 
 /** Detect the log type of inputs that are parsed together */
