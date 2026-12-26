@@ -74,7 +74,7 @@ export default component$((props: Props) => {
   return (
     <Link
       class={
-        'multiellipsis my-2 flex h-[150px] w-full overflow-hidden p-2 text-center text-lg focus:ring-3 focus:ring-gray-400 focus:outline-hidden' +
+        'multiellipsis my-2 flex h-37.5 w-full overflow-hidden p-2 text-center text-lg focus:ring-3 focus:ring-gray-400 focus:outline-hidden' +
         invertedClass
       }
       ref={outputRef}

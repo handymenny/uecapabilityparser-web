@@ -190,7 +190,7 @@ export default component$(({ query }: Props) => {
 
   return (
     <form
-      class={'mx-auto w-full max-w-7xl'}
+      class={'mx-auto w-full max-w-form'}
       autocomplete="off"
       preventdefault:submit
       onSubmit$={submitFun}

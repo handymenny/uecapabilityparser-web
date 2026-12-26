@@ -82,7 +82,7 @@ export default component$(({ capabilities, inputs }: Props) => {
         {capabilities && !hasData(capabilities) && (
           <div
             role="status"
-            class="mx-auto mb-4 w-full max-w-7xl rounded border border-gray-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800"
+            class="mx-auto mb-4 w-full max-w-page rounded border border-gray-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800"
           >
             <p class="font-bold">No capabilities found</p>
             <p>
@@ -103,7 +103,7 @@ export default component$(({ capabilities, inputs }: Props) => {
         )}
         <div
           class={
-            'mx-auto grid w-full max-w-7xl grid-cols-3 gap-x-5 gap-y-3 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7'
+            'mx-auto grid w-full max-w-page grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-[repeat(auto-fill,--spacing(48))]'
           }
         >
           {csvButtons.map(({ label, type }) => (
@@ -130,12 +130,12 @@ export default component$(({ capabilities, inputs }: Props) => {
             />
           ))}
         </div>
-        <div class="mx-auto w-full max-w-7xl overflow-x-auto">
+        <div class="mx-auto w-full max-w-page overflow-x-auto">
           <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
             <MetadataTable cap={capabilities ?? undefined} title="Metadata" />
           </div>
         </div>
-        <div class="mx-auto w-full max-w-7xl overflow-x-auto">
+        <div class="mx-auto w-full max-w-page overflow-x-auto">
           <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
             <FeaturesTable
               capabilities={capabilities ?? undefined}
@@ -143,7 +143,7 @@ export default component$(({ capabilities, inputs }: Props) => {
             />
           </div>
         </div>
-        <div class="mx-auto w-full max-w-7xl overflow-x-auto">
+        <div class="mx-auto w-full max-w-page overflow-x-auto">
           <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
             <Filters
               filters={capabilities?.ueCapFilters ?? undefined}
@@ -151,32 +151,32 @@ export default component$(({ capabilities, inputs }: Props) => {
             />
           </div>
         </div>
-        <div class="mx-auto w-full max-w-7xl overflow-x-auto">
+        <div class="mx-auto w-full max-w-page overflow-x-auto">
           <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
             <LteBands bands={capabilities?.lteBands} title="LTE Bands" />
           </div>
         </div>
-        <div class="mx-auto w-full max-w-7xl overflow-x-auto">
+        <div class="mx-auto w-full max-w-page overflow-x-auto">
           <div class="w-full text-sm sm:w-fit sm:max-w-full sm:min-w-lg md:min-w-xl">
             <NrBands bands={capabilities?.nrBands} title="NR Bands" />
           </div>
         </div>
-        <div class="mx-auto w-full max-w-7xl overflow-x-auto">
+        <div class="mx-auto w-full max-w-page overflow-x-auto">
           <div class="w-full text-sm">
             <Lteca combos={capabilities?.lteca} title="LTE CA Combos" />
           </div>
         </div>
-        <div class="mx-auto w-full max-w-7xl overflow-x-auto">
+        <div class="mx-auto w-full max-w-page overflow-x-auto">
           <div class="w-full text-sm">
             <Endc combos={capabilities?.endc} title="EN-DC Combos" />
           </div>
         </div>
-        <div class="mx-auto w-full max-w-7xl overflow-x-auto">
+        <div class="mx-auto w-full max-w-page overflow-x-auto">
           <div class="w-full text-sm">
             <Nrca combos={capabilities?.nrca} title="NR CA Combos" />
           </div>
         </div>
-        <div class="mx-auto w-full max-w-7xl overflow-x-auto">
+        <div class="mx-auto w-full max-w-page overflow-x-auto">
           <div class="w-full text-sm">
             <Nrdc combos={capabilities?.nrdc} title="NR DC Combos" />
           </div>

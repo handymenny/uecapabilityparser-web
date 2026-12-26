@@ -10,6 +10,34 @@
  */
 @import 'tailwindcss';
 
+/*
+ * Sizes that follow the screen.
+ * The first value of each max() is the minimum, used on small screens.
+ */
+@theme {
+  --breakpoint-3xl: 120rem;
+  --breakpoint-4xl: 160rem;
+
+  /* Pages with tables and grids */
+  --container-page: max(80rem, 85vw);
+  /* Forms, always in a single column */
+  --container-form: max(42rem, 50vw);
+
+  /* Text areas. 32rem is the rest of the parser page, so it fills the screen */
+  --spacing-textarea: max(12rem, 100svh - 32rem);
+  --spacing-textarea-half: max(10rem, 20svh);
+}
+
+/*
+ * Above 2560px everything in rem grows with the screen, at half its pace:
+ * 16px at 2560px, 20px at 3840px.
+ */
+@layer base {
+  html {
+    font-size: max(100%, 50% + 0.3125vw);
+  }
+}
+
 /* Tailwind CSS v4 uses the default cursor on buttons */
 @layer base {
   button:not(:disabled),

@@ -48,7 +48,7 @@ export default component$((props: Props) => {
           onInput$ && onInput$(currentTarget.value);
         }}
         class={
-          'appearance-none border-2 border-solid border-gray-500 bg-white p-2 px-2.5 pr-[40px] focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:border-gray-500 disabled:bg-gray-300 dark:border-zinc-700 dark:bg-zinc-800 dark:disabled:border-zinc-700 dark:disabled:bg-zinc-700' +
+          'appearance-none border-2 border-solid border-gray-500 bg-white p-2 px-2.5 pr-10 focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:border-gray-500 disabled:bg-gray-300 dark:border-zinc-700 dark:bg-zinc-800 dark:disabled:border-zinc-700 dark:disabled:bg-zinc-700' +
           (props.selectClass ? ` ${props.selectClass}` : '')
         }
         name={name}
