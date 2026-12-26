@@ -116,7 +116,7 @@ export const hideRejectedDescriptions = (items: { description?: string }[]) =>
       const text = it.description?.trim();
       if (!text) return;
       // The length first, the other checks are slow on long texts
-      if (isTooLong(text) || (await checkDescription(text)).error) {
+      if (isTooLong(text) || isLog(text) || (await hasBlockedWord(text))) {
         it.description = '';
       }
     }),
