@@ -82,7 +82,7 @@ export default component$(({ capabilities, inputs }: Props) => {
         {capabilities && !hasData(capabilities) && (
           <div
             role="status"
-            class="mx-auto mb-4 w-full max-w-7xl rounded border border-gray-300 bg-white p-4"
+            class="mx-auto mb-4 w-full max-w-7xl rounded border border-gray-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800"
           >
             <p class="font-bold">No capabilities found</p>
             <p>

@@ -78,17 +78,17 @@ export default component$(({ cap, title }: Props) => {
   return (
     <details open={true}>
       <summary class="mt-10 text-xl font-bold">{title}</summary>
-      <table class="w-full table-auto border-collapse border border-gray-500 text-left">
+      <table class="w-full table-auto border-collapse border border-gray-500 text-left dark:border-zinc-700">
         <tbody class="align-text-top whitespace-pre">
           {data.map(
             (value, index) =>
               value != undefined &&
               value.length > 0 && (
                 <tr key={index}>
-                  <th class="border-collapse border border-gray-500 p-1.5">
+                  <th class="border-collapse border border-gray-500 p-1.5 dark:border-zinc-700">
                     {header[index]}
                   </th>
-                  <td class="border-collapse border border-gray-500 p-1.5">
+                  <td class="border-collapse border border-gray-500 p-1.5 dark:border-zinc-700">
                     {value}
                   </td>
                 </tr>

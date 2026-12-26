@@ -40,7 +40,7 @@ export default component$(
           <span class="block text-center text-base sm:inline">Combos/Page</span>
           <SelectInput
             class="inline-flex! flex-row-reverse! py-1 align-middle sm:ml-4 sm:py-0"
-            selectClass={'border-black!'}
+            selectClass={'border-black! dark:border-zinc-600!'}
             labelClass={'hidden'}
             label={'Combos/Page'}
             options={options}
@@ -65,8 +65,8 @@ export default component$(
             }}
             customArrowTexts={{ previous: '', next: '' }}
             class="p-1 sm:inline"
-            defaultClass="align-middle -mx-px box-content min-w-6 min-h-7 border-2 border-solid border-black bg-white p-1 text-black outline-hidden hover:font-bold focus:ring-2 focus:ring-inset focus:ring-gray-400 active:font-bold active:ring-0"
-            selectedClass="bg-black! text-white hover:font-normal!"
+            defaultClass="align-middle -mx-px box-content min-w-6 min-h-7 border-2 border-solid border-black dark:border-zinc-600 bg-white dark:bg-zinc-800 p-1 text-black dark:text-zinc-50 outline-hidden hover:font-bold focus:ring-2 focus:ring-inset focus:ring-gray-400 active:font-bold active:ring-0"
+            selectedClass="bg-black! dark:bg-zinc-600! text-white hover:font-normal!"
             dividerClass="hidden"
             prevButtonClass="align-middle p-1 ml-[2.5px] min-w-6 min-h-7 box-content outline-hidden focus:ring-2 focus:ring-offset-[-0.15px] focus:ring-gray-400 active:ring-0"
             nextButtonClass="align-middle p-1 mr-[2.5px] min-w-6 min-h-7 box-content outline-hidden focus:ring-2 focus:ring-offset-[-0.15px] focus:ring-gray-400 active:ring-0"

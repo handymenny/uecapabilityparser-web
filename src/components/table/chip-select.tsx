@@ -30,13 +30,13 @@ export default component$((props: Props) => {
     ));
 
   return (
-    <span class="relative inline-flex max-w-full items-center hover:bg-gray-100">
+    <span class="relative inline-flex max-w-full items-center hover:bg-gray-100 dark:hover:bg-zinc-700">
       <select
         id={id}
         aria-label={label}
         class={
           'field-sizing-content max-w-full cursor-pointer appearance-none bg-transparent py-1 pr-5 pl-1 focus:ring-2 focus:ring-gray-400 focus:outline-hidden' +
-          (resets ? ' text-gray-500' : '')
+          (resets ? ' text-gray-500 dark:text-zinc-400' : '')
         }
         onChange$={(_, element) => {
           const { value } = element;
@@ -51,7 +51,7 @@ export default component$((props: Props) => {
       </select>
       <ChevronDownIcon
         size={14}
-        class="pointer-events-none absolute right-0.5 text-gray-500"
+        class="pointer-events-none absolute right-0.5 text-gray-500 dark:text-zinc-400"
       />
     </span>
   );

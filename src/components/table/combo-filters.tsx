@@ -51,7 +51,7 @@ export default component$((props: Props) => {
       <select
         ref={addSelect}
         aria-label="Add filter"
-        class="w-44 cursor-pointer appearance-none border-2 border-black bg-black px-4 py-2 font-bold text-white focus:ring-3 focus:ring-gray-400 focus:outline-hidden focus:ring-inset"
+        class="w-44 cursor-pointer appearance-none border-2 border-black bg-black px-4 py-2 font-bold text-white focus:ring-3 focus:ring-gray-400 focus:outline-hidden focus:ring-inset dark:border-zinc-600 dark:bg-zinc-800"
         onChange$={(_, element) => {
           const kind = element.value;
           element.value = '';

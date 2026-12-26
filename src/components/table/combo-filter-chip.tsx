@@ -145,7 +145,7 @@ export default component$((props: Props) => {
           placeholder={`e.g. ${examples[type][direction!]}`}
           aria-invalid={error.value !== undefined}
           aria-describedby={error.value !== undefined ? errorId : hintId}
-          class="w-48 min-w-0 appearance-none bg-transparent py-1 placeholder:text-gray-400 focus:outline-hidden"
+          class="w-48 min-w-0 appearance-none bg-transparent py-1 placeholder:text-gray-400 focus:outline-hidden dark:placeholder:text-zinc-400"
           onInput$={(_, element) => {
             try {
               const search = parseComboSearch(element.value, type, direction);
@@ -284,7 +284,7 @@ export default component$((props: Props) => {
           aria-describedby={hintId}
           min="0"
           placeholder={props.values.at(-1)}
-          class="w-14 min-w-0 [appearance:textfield] bg-transparent py-1 placeholder:text-gray-400 focus:outline-hidden [&::-webkit-inner-spin-button]:appearance-none"
+          class="w-14 min-w-0 [appearance:textfield] bg-transparent py-1 placeholder:text-gray-400 focus:outline-hidden dark:placeholder:text-zinc-400 [&::-webkit-inner-spin-button]:appearance-none"
           onInput$={(_, element) => onChange$({ value: element.value })}
         />
       ) : (
@@ -298,7 +298,7 @@ export default component$((props: Props) => {
       {unit && <span>{unit}</span>}
       {scoped && (
         <>
-          <span class="text-gray-500">on</span>
+          <span class="text-gray-500 dark:text-zinc-400">on</span>
           <ChipSelect
             label={`${label} bands`}
             options={scopeOptions.filter((it) => !isBandScope(it.value))}
