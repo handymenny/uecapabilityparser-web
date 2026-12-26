@@ -30,8 +30,6 @@ export default component$((props: Props) => {
   const type = useSignal(autoType);
   const description = useSignal('');
   const descriptionError = useSignal<string>();
-  const descriptionHint = useSignal<string>();
-  const hintTimer = useSignal<number>();
   const supLogs = props.supportedLogs ?? [];
   const options = getSupportedLogTypeOptions(supLogs);
   const supportedTypes = options.map((it) => it.value);
@@ -45,16 +43,9 @@ export default component$((props: Props) => {
 
   const onDescription = $(async (text: string) => {
     description.value = text;
-    descriptionHint.value = undefined;
-    const { error, hint } = await checkDescription(text);
+    const { error } = await checkDescription(text);
     // The text can change in the meantime
-    if (text !== description.value) return;
-    descriptionError.value = error;
-    // Wait for the end of the typing
-    window.clearTimeout(hintTimer.value);
-    hintTimer.value = window.setTimeout(() => {
-      if (text === description.value) descriptionHint.value = hint;
-    }, 1500);
+    if (text === description.value) descriptionError.value = error;
   });
 
   const onInputs = $(async (source: 'file' | 'text', files: File[]) => {
@@ -64,7 +55,6 @@ export default component$((props: Props) => {
     // The input has changed in the meantime
     if (call !== lastCall[source]) return;
     detections[source] = result;
-    if (!description.value.trim()) onDescription(description.value);
     if (isManualType.value) return;
 
     const current = detections.file ?? detections.text;
@@ -74,9 +64,6 @@ export default component$((props: Props) => {
     isDetectedType.value = detected !== undefined;
     type.value = detected ?? autoType;
   });
-
-  // A missing description matters only when there's a log
-  const showHint = !!detection || !!description.value.trim();
 
   const warning =
     detection &&
@@ -122,7 +109,6 @@ export default component$((props: Props) => {
         placeholder="E.g. device model, firmware version, carrier"
         name={`${prefix}description`}
         error={descriptionError.value}
-        hint={showHint ? descriptionHint.value : undefined}
         onText$={onDescription}
       />
       <InputFile
