@@ -32,7 +32,8 @@ export function getInputWarning(
     case 'document':
       return 'This is a document, not a log. Upload the original log instead.';
     case 'mixed':
-      return `The input mixes different formats: ${types.map(label).join(', ')}. This isn't supported, only the format of the selected log type will be read.`;
+      // The first two are enough to understand what's wrong
+      return `The input may contain different formats, like ${types.slice(0, 2).map(label).join(' and ')}. If so, only the format of the selected log type will be read.`;
   }
 
   const selected = getLogTypeOption(type);

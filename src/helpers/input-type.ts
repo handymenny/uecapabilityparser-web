@@ -95,8 +95,8 @@ const magics: [string, Format][] = [
 ];
 
 /**
- * What makes a text recognizable, for each type. All the types that match can
- * read the input, the first one is selected.
+ * What makes a text recognizable, for each type. If more than one matches the
+ * input may be mixed, and the first one is selected.
  */
 const textMarkers: [Format, RegExp[]][] = [
   [
@@ -265,6 +265,15 @@ function detectQcDiag(bytes: Uint8Array) {
   return isLte ? 'QLTE' : undefined;
 }
 
+/** Each type reads only its own format, so more than one means mixed */
+function toDetection(
+  found: string[],
+  content: Detection['content'],
+): Detection {
+  const types = [...new Set(found)];
+  return { types, content, issue: types.length > 1 ? 'mixed' : undefined };
+}
+
 function detectHex(text: string): Detection {
   const content = 'hex';
   const packets = text
@@ -273,8 +282,10 @@ function detectHex(text: string): Detection {
     .map((it) => detectQcDiag(hexToBytes(it)));
   // If the first one is unknown, the others can be a part of it
   if (packets[0]) {
-    const types = packets.filter((it) => it !== undefined);
-    return { types: [...new Set(types)], content };
+    return toDetection(
+      packets.filter((it) => it !== undefined),
+      content,
+    );
   }
   // Most likely a UE capability, but without a header it isn't sure. It can't
   // have comments
@@ -286,8 +297,11 @@ function detectText(text: string): Detection {
     .filter(([, markers]) => markers.some((it) => it.test(text)))
     .map(([format]) => format);
   const issue = formats.find((it) => it.issue)?.issue;
-  const types = issue ? [] : formats.flatMap((it) => it.types);
-  return { types: [...new Set(types)], content: 'text', issue };
+  if (issue) return { types: [], content: 'text', issue };
+  return toDetection(
+    formats.flatMap((it) => it.types),
+    'text',
+  );
 }
 
 /** The part of a text that is used to recognize it: the head, then the lines */
