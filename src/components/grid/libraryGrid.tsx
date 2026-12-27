@@ -4,7 +4,6 @@ import {
   useSignal,
   useOnDocument,
   useOnWindow,
-  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import Cell from '~/components/grid/cell';
@@ -37,11 +36,6 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
     clientHeigth: number;
     clientWidth: number;
   }>();
-
-  // Not in the body: it runs again at each search
-  useTask$(() => {
-    initializeFuzzySearcher(searchId, ['description', 'timestamp'], data);
-  });
 
   const updateSearch = $(() => {
     const value = searchValue.value;
@@ -83,6 +77,12 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
   useVisibleTask$(async () => {
     // kill third-party script
     localStorage.setItem('disable_advanced_search', 'henrik-custom-js-1');
+
+    // Now the first items are visible. A search made before the end has only
+    // some of the results, so repeat it.
+    initializeFuzzySearcher(searchId, ['description', 'timestamp'], data).then(
+      () => updateSearch(),
+    );
 
     while (await bumpCount(document)) {
       await sleep(200);

@@ -1,7 +1,9 @@
 import type { FuzzySearcher } from '@nozbe/microfuzz';
 import createFuzzySearch from '@nozbe/microfuzz';
+import { sleep } from './sleep';
 
-const libraryFuzzer: Record<string, FuzzySearcher<any>> = {};
+// The pieces indexed so far
+const libraryFuzzer: Record<string, FuzzySearcher<any>[]> = {};
 
 const getText = (item: any, keys: string[]) =>
   keys.map((key) => {
@@ -12,16 +14,35 @@ const getText = (item: any, keys: string[]) =>
     }
   });
 
-export const initializeFuzzySearcher = (
+/** Build the index in the background, one piece at a time */
+export const initializeFuzzySearcher = async (
   id: string,
   keys: string[],
-  data: any,
+  data: any[],
 ) => {
-  libraryFuzzer[id] = createFuzzySearch(data, {
-    getText: (item) => getText(item, keys),
-  });
+  // Small, so the page doesn't freeze while a piece is indexed. Phones and
+  // tablets are slower.
+  const isMobile = matchMedia('(pointer: coarse)').matches;
+  const pieceSize = isMobile ? 500 : 2000;
+  const pieces: FuzzySearcher<any>[] = [];
+  libraryFuzzer[id] = pieces;
+  for (let start = 0; start < data.length; start += pieceSize) {
+    // Stop if the data is replaced
+    if (libraryFuzzer[id] !== pieces) return;
+    pieces.push(
+      createFuzzySearch(data.slice(start, start + pieceSize), {
+        getText: (item) => getText(item, keys),
+      }),
+    );
+    await sleep(0);
+  }
 };
 
+/** Search in the items indexed so far */
 export const searchFuzzyLibrary = (id: string, value: string) => {
-  return libraryFuzzer[id]?.(value).map((it) => it.item) ?? [];
+  // Same order as a single index: by score, then by position
+  return (libraryFuzzer[id] ?? [])
+    .flatMap((search) => search(value))
+    .sort((a, b) => a.score - b.score)
+    .map((it) => it.item);
 };
