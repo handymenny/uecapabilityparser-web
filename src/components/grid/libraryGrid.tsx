@@ -78,9 +78,11 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
   useVisibleTask$(async () => {
     // Now the first items are visible. A search made before the end has only
     // some of the results, so repeat it.
-    initializeFuzzySearcher(searchId, ['description', 'timestamp'], data).then(
-      () => updateSearch(),
-    );
+    initializeFuzzySearcher(
+      searchId,
+      ['description', 'timestamp', 'logTypes'],
+      data,
+    ).then(() => updateSearch());
 
     while (await bumpCount(document)) {
       await sleep(200);

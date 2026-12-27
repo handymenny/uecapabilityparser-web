@@ -1,5 +1,6 @@
 import type { FuzzySearcher } from '@nozbe/microfuzz';
 import createFuzzySearch from '@nozbe/microfuzz';
+import { logTypeToString } from './metadata';
 import { sleep } from './sleep';
 
 // The pieces indexed so far
@@ -7,10 +8,13 @@ const libraryFuzzer: Record<string, FuzzySearcher<any>[]> = {};
 
 const getText = (item: any, keys: string[]) =>
   keys.map((key) => {
-    if (key != 'timestamp') {
-      return item[key];
-    } else {
-      return new Date(item.timestamp).toLocaleString().replace(', ', ' ');
+    switch (key) {
+      case 'timestamp':
+        return new Date(item.timestamp).toLocaleString().replace(', ', ' ');
+      case 'logTypes':
+        return item.logTypes.map(logTypeToString).join(' ');
+      default:
+        return item[key];
     }
   });
 
