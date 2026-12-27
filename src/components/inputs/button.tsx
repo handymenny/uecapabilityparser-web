@@ -14,7 +14,7 @@ export default component$((props: Props) => {
     <div class={'flex grow basis-0 flex-col ' + (hidden ? 'hidden' : '')}>
       <button
         type={type}
-        class="my-2 w-full grow bg-black p-2 text-lg text-white focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:bg-gray-300 disabled:text-gray-400 disabled:opacity-70 dark:bg-zinc-800 dark:inset-ring dark:inset-ring-zinc-600 dark:disabled:bg-zinc-700 dark:disabled:text-zinc-500"
+        class="my-2 w-full grow bg-black p-2 text-lg text-white focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:bg-gray-300 disabled:text-gray-400 disabled:opacity-70 dark:bg-zinc-700 dark:inset-ring dark:inset-ring-zinc-600 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500"
         disabled={disabled}
         onClick$={onClick$}
         preventdefault:click={onClick$ != null}
