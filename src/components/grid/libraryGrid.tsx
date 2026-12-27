@@ -4,13 +4,14 @@ import {
   useSignal,
   useOnDocument,
   useOnWindow,
+  useTask$,
   useVisibleTask$,
 } from '@builder.io/qwik';
 import Cell from '~/components/grid/cell';
 import { PlusCircleIcon } from 'qwik-feather-icons';
 import Search from '../search/search';
 import type { LibraryItem } from '~/helpers/library';
-import { searchFuzzyLibrary } from '~/helpers/search';
+import { initializeFuzzySearcher, searchFuzzyLibrary } from '~/helpers/search';
 import { sleep } from '~/helpers/sleep';
 import ButtonLink from '../inputs/button-link';
 
@@ -27,6 +28,7 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
     return `${path}?id=${item.id}`;
   };
 
+  const searchValue = useSignal('');
   const filteredData = useSignal<LibraryItem[]>(data);
   const total = data.length;
   const count = useSignal<number>(Math.min(total, 60));
@@ -35,6 +37,17 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
     clientHeigth: number;
     clientWidth: number;
   }>();
+
+  // Not in the body: it runs again at each search
+  useTask$(() => {
+    initializeFuzzySearcher(searchId, ['description', 'timestamp'], data);
+  });
+
+  const updateSearch = $(() => {
+    const value = searchValue.value;
+    filteredData.value =
+      value.trim().length == 0 ? data : searchFuzzyLibrary(searchId, value);
+  });
 
   const bumpCount = $((doc: Document) => {
     const el = doc.scrollingElement;
@@ -100,17 +113,9 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
           placeholder={'Search logs'}
           hidden={false}
           disabled={false}
-          fuzzy={{
-            id: searchId,
-            keys: ['description', 'timestamp'],
-            data: data,
-          }}
-          onKeyUp$={async (value: string) => {
-            if (value.trim().length == 0) {
-              filteredData.value = data;
-            } else {
-              filteredData.value = searchFuzzyLibrary(searchId, value) ?? data;
-            }
+          onKeyUp$={(value: string) => {
+            searchValue.value = value;
+            updateSearch();
           }}
         />
       </div>
