@@ -23,7 +23,7 @@ export default component$(({ show, warnings, onConfirm$ }: Props) => {
           />
         </div>
       ))}
-      <div class="flex gap-x-4 dark:[&_button]:bg-zinc-700">
+      <div class="flex gap-x-4">
         <Button
           type="button"
           label="Go back"
