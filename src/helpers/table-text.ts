@@ -34,6 +34,22 @@ function toCsv(rows: string[][]) {
     .join('\n');
 }
 
+/** The visible columns and the given rows of a table. The cells have HTML */
+export function columnsToCsv(
+  headers: string[],
+  columns: string[][],
+  rows: number[],
+) {
+  const toText = (html = '') => html.replace(/<[^>]*>/g, '').trim();
+  const visible = headers
+    .map((title, index) => ({ title, cells: columns[index] }))
+    .filter(({ cells }) => cells.some(Boolean));
+  return toCsv([
+    visible.map((it) => it.title),
+    ...rows.map((row) => visible.map(({ cells }) => toText(cells[row]))),
+  ]);
+}
+
 /** The titles and the tables of a section, as they are in the page */
 export function sectionToCsv(section: Element) {
   // The first one is the title of the section itself

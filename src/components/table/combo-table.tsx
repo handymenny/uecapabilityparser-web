@@ -9,6 +9,7 @@ import Pagination from './pagination';
 import ComboFilters from './combo-filters';
 import CellActions from './cell-actions';
 import SectionTitle from './section-title';
+import { columnsToCsv } from '~/helpers/table-text';
 import {
   type ComboComponents,
   type ComboFilter,
@@ -129,6 +130,15 @@ export default component$((props: Props) => {
   const filtersActive =
     comboFilters.value.some(isActive) || filters.some((it) => it !== '');
 
+  // The combos have pages, the other tables are all in the page
+  const getCombosCsv = $(() =>
+    columnsToCsv(
+      props.headers.map((it) => it.title),
+      props.data,
+      sortedIds.value,
+    ),
+  );
+
   const table = (
     <>
       {hasChips && (
@@ -172,7 +182,7 @@ export default component$((props: Props) => {
           />
         )}
       </div>
-      <CellActions>
+      <CellActions isCombos={!!props.components}>
         <table class="w-full table-auto border-collapse border border-gray-500 text-left dark:border-zinc-700">
           <thead>
             <tr>
@@ -260,15 +270,12 @@ export default component$((props: Props) => {
   } else {
     return (
       <details open={false}>
-        {props.components ? (
-          <summary class="mt-10 mb-2 text-xl font-bold">{title}</summary>
-        ) : (
-          <SectionTitle
-            title={title}
-            rows={totalCombos.value}
-            isFiltered={filtersActive}
-          />
-        )}
+        <SectionTitle
+          title={title}
+          rows={totalCombos.value}
+          isFiltered={filtersActive}
+          getText$={props.components ? getCombosCsv : undefined}
+        />
         {table}
       </details>
     );

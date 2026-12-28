@@ -26,8 +26,13 @@ const getRows = (root: Element) =>
 const actionClass =
   'min-w-20 grow p-2 sm:min-w-24 sm:px-3 text-center hover:bg-zinc-700 focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:outline-hidden focus-visible:ring-inset dark:hover:bg-slate-700';
 
+interface Props {
+  /** The row is a combo, a cell alone isn't useful */
+  isCombos?: boolean;
+}
+
 /** Popup with the actions of the selected row, for the tables in the slot */
-export default component$(() => {
+export default component$((props: Props) => {
   const root = useSignal<HTMLDivElement>();
   const popup = useSignal<HTMLDivElement>();
   const selected = useSignal<HTMLTableCellElement>();
@@ -123,15 +128,17 @@ export default component$(() => {
         }}
       >
         <div class="flex divide-x divide-zinc-600 dark:divide-slate-500">
-          <button
-            type="button"
-            class={actionClass}
-            onClick$={() => {
-              if (selected.value) copy(cellText(selected.value), 'cell');
-            }}
-          >
-            {copied.value === 'cell' ? 'Copied' : 'Copy cell'}
-          </button>
+          {!props.isCombos && (
+            <button
+              type="button"
+              class={actionClass}
+              onClick$={() => {
+                if (selected.value) copy(cellText(selected.value), 'cell');
+              }}
+            >
+              {copied.value === 'cell' ? 'Copied' : 'Copy cell'}
+            </button>
+          )}
           <button
             type="button"
             class={actionClass}

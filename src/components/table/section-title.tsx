@@ -1,4 +1,4 @@
-import { component$, useSignal } from '@builder.io/qwik';
+import { type QRL, component$, useSignal } from '@builder.io/qwik';
 import { CheckIcon, CopyIcon } from 'qwik-feather-icons';
 import { sectionToCsv } from '~/helpers/table-text';
 import { useCopy } from '~/helpers/use-copy';
@@ -8,10 +8,12 @@ interface Props {
   /** Number of rows, to say how many are copied */
   rows?: number;
   isFiltered?: boolean;
+  /** Default is what is in the page. Only when needed, it can be long */
+  getText$?: QRL<() => string>;
 }
 
 /** The summary of a section, with a button that copies its tables */
-export default component$(({ title, rows, isFiltered }: Props) => {
+export default component$(({ title, rows, isFiltered, getText$ }: Props) => {
   const summary = useSignal<HTMLElement>();
   const { copied, copy } = useCopy();
 
@@ -28,7 +30,13 @@ export default component$(({ title, rows, isFiltered }: Props) => {
           title={label}
           aria-label={`${label}: ${title}`}
           class="-my-2 p-2 text-gray-600 hover:text-black focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:outline-hidden dark:text-zinc-400 dark:hover:text-white"
-          onClick$={() => copy(sectionToCsv(summary.value!.parentElement!))}
+          onClick$={async () =>
+            copy(
+              getText$
+                ? await getText$()
+                : sectionToCsv(summary.value!.parentElement!),
+            )
+          }
         >
           {copied.value ? <CheckIcon size={18} /> : <CopyIcon size={18} />}
         </button>
