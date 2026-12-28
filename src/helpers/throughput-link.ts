@@ -93,6 +93,7 @@ function toCard(
   scs: number,
   dl?: LinkDirection,
   ul?: LinkDirection,
+  ulTxSwitch = false,
 ): ShareCard | undefined {
   const fr2 = nr && isFr2Band(band);
   const rbs = (nr ? (fr2 ? fr2Rbs : fr1Rbs) : lteRbs)[scs];
@@ -108,7 +109,6 @@ function toCard(
     : { bw: 'manual', 'dl.rb': dlRb, 'ul.rb': ulRb };
   // SDL carriers are FDD ones without the uplink, the result is the same
   const duplex = isTddBand(band, nr) ? 'TDD' : 'FDD';
-  const aggregate = dl ? (ul ? 'dl-ul' : 'dl') : 'ul';
 
   // The undefined values aren't in the JSON, the calculator uses its defaults
   if (!nr) {
@@ -120,7 +120,7 @@ function toCard(
       values: {
         ...bandwidth,
         duplex,
-        aggregate,
+        aggregate: dl ? (ul ? 'dl-ul' : 'dl') : 'ul',
         'dl.mimo': dl && `${dl.mimo}`,
         'dl.mod': dl?.mod && `${dl.mod}`,
         'ul.mod': ul?.mod && `${ul.mod}`,
@@ -133,6 +133,15 @@ function toCard(
   if (!isSupported(dl, options.nr.dl) || !isSupported(ul, options.nr.ul)) {
     return undefined;
   }
+  const aggregate = dl
+    ? ul
+      ? ulTxSwitch
+        ? 'dl-ul-tx-switch'
+        : 'dl-ul'
+      : 'dl'
+    : ulTxSwitch
+      ? 'ul-tx-switch'
+      : 'ul';
   return {
     rat: 'nr',
     values: {
@@ -149,7 +158,11 @@ function toCard(
   };
 }
 
-function toCarriers(component: ComponentLte | ComponentNr, nr: boolean) {
+function toCarriers(
+  component: ComponentLte | ComponentNr,
+  nr: boolean,
+  ulTxSwitch = false,
+) {
   const { band } = component;
   const { maxBwDl, maxBwUl, maxScs } = component as ComponentNr;
   const dl = directions(
@@ -175,7 +188,7 @@ function toCarriers(component: ComponentLte | ComponentNr, nr: boolean) {
     : 15;
 
   return [...Array(Math.max(dl.length, ul.length)).keys()].map((i) => ({
-    card: toCard(band, nr, scs, dl[i], ul[i]),
+    card: toCard(band, nr, scs, dl[i], ul[i], ulTxSwitch),
     modulationKnown: [dl[i], ul[i]].every((it) => !it || it.mod !== undefined),
   }));
 }
@@ -198,7 +211,7 @@ async function encode(link: ShareLink) {
 export function throughputCards(combo: ComboComponents) {
   const components = [
     ...combo.lte.map((it) => toCarriers(it, false)),
-    ...combo.nr.map((it) => toCarriers(it, true)),
+    ...combo.nr.map((it) => toCarriers(it, true, it.ulTxSwitch)),
   ];
   if (components.includes(undefined)) return undefined;
 
