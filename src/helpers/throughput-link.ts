@@ -214,7 +214,10 @@ export function throughputCards(combo: ComboComponents) {
 
 export async function throughputLink(baseUrl: string, cards: ShareCard[]) {
   const base = new URL(baseUrl.replace(/\/*$/, '/'), location.href);
-  const url = new URL('lte-nr-dc/', base);
+  const hasLte = cards.some((card) => card.rat === 'lte');
+  const hasNr = cards.some((card) => card.rat === 'nr');
+  const page = !hasNr ? 'lte' : !hasLte ? 'nr' : 'lte-nr-dc';
+  const url = new URL(`${page}/`, base);
   url.hash = `s=${await encode({ v: 1, cards })}`;
   return url.href;
 }
