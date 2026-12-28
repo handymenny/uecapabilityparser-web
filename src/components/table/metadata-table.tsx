@@ -1,6 +1,8 @@
 import { component$ } from '@builder.io/qwik';
 import type { Capabilities } from '~/@types/uecapabilityparser';
 import { keyTostring, logTypeToString } from '~/helpers/metadata';
+import CellActions from './cell-actions';
+import SectionTitle from './section-title';
 
 interface Props {
   cap?: Capabilities;
@@ -77,25 +79,27 @@ export default component$(({ cap, title }: Props) => {
 
   return (
     <details open={true}>
-      <summary class="mt-10 text-xl font-bold">{title}</summary>
-      <table class="w-full table-auto border-collapse border border-gray-500 text-left dark:border-zinc-700">
-        <tbody class="align-text-top whitespace-pre">
-          {data.map(
-            (value, index) =>
-              value != undefined &&
-              value.length > 0 && (
-                <tr key={index}>
-                  <th class="border-collapse border border-gray-500 p-1.5 dark:border-zinc-700">
-                    {header[index]}
-                  </th>
-                  <td class="border-collapse border border-gray-500 p-1.5 dark:border-zinc-700">
-                    {value}
-                  </td>
-                </tr>
-              ),
-          )}
-        </tbody>
-      </table>
+      <SectionTitle title={title} />
+      <CellActions>
+        <table class="w-full table-auto border-collapse border border-gray-500 text-left dark:border-zinc-700">
+          <tbody class="align-text-top whitespace-pre">
+            {data.map(
+              (value, index) =>
+                value != undefined &&
+                value.length > 0 && (
+                  <tr key={index}>
+                    <th class="border-collapse border border-gray-500 p-1.5 dark:border-zinc-700">
+                      {header[index]}
+                    </th>
+                    <td class="border-collapse border border-gray-500 p-1.5 dark:border-zinc-700">
+                      {value}
+                    </td>
+                  </tr>
+                ),
+            )}
+          </tbody>
+        </table>
+      </CellActions>
     </details>
   );
 });

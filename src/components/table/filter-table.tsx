@@ -81,7 +81,9 @@ export default component$(({ filter }: Props) => {
   if (data.every((x) => x == undefined)) {
     return (
       <details open={true} class="ml-3">
-        <summary class="mt-5 text-[1.2rem]/7 font-bold">Rat: {rat}</summary>
+        <summary class="mt-5 mb-1 text-[1.2rem]/7 font-bold">
+          Rat: {rat}
+        </summary>
         <span>No known filter present.</span>
       </details>
     );
@@ -89,7 +91,7 @@ export default component$(({ filter }: Props) => {
 
   return (
     <details open={true} class="ml-3">
-      <summary class="mt-5 text-[1.2rem]/7 font-bold">Rat: {rat}</summary>
+      <summary class="mt-5 mb-1 text-[1.2rem]/7 font-bold">Rat: {rat}</summary>
       <table class="w-full table-auto border-collapse border border-gray-500 text-left dark:border-zinc-700">
         <tbody class="align-text-top whitespace-pre">
           {data.map(

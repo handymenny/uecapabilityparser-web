@@ -8,6 +8,7 @@ import {
   type ComboComponents,
   type ComboFilter,
   type ComboType,
+  addFilter,
   filterKinds,
   getDirectionKinds,
   getFilterChoices,
@@ -24,7 +25,6 @@ interface Props {
 /** The filters of a combo table, shown as chips added by the user. */
 export default component$((props: Props) => {
   const { type, filters } = props;
-  const nextId = useSignal(0);
   const addSelect = useSignal<HTMLSelectElement>();
   const choices = useComputed$(() => getFilterChoices(props.combos));
 
@@ -56,22 +56,11 @@ export default component$((props: Props) => {
           const kind = element.value;
           element.value = '';
           if (kind === '') return;
-          const { mode, typed, exact } = filterKinds[kind];
-          const best = choices.value.values[kind].at(-1) ?? '';
-          filters.value = [
-            ...filters.value,
-            {
-              id: nextId.value++,
-              kind,
-              operator: exact ? '=' : '>=',
-              value: mode === 'components' || typed ? '' : best,
-              scope: 'any',
-              search: [],
-              selected: [],
-              match: 'any',
-              txSwitch: { release: '', mode: '', option: '', pair: '' },
-            },
-          ];
+          filters.value = addFilter(
+            filters.value,
+            kind,
+            choices.value.values[kind],
+          );
         }}
       >
         <option value="">+ Add filter</option>

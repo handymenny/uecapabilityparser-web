@@ -7,10 +7,15 @@ import {
 } from '@builder.io/qwik';
 import Pagination from './pagination';
 import ComboFilters from './combo-filters';
+import CellActions from './cell-actions';
+import { comboToSearch, parseComboSearch } from '~/helpers/combo-search';
+import SectionTitle from './section-title';
+import { columnsToCsv } from '~/helpers/table-text';
 import {
   type ComboComponents,
   type ComboFilter,
   type ComboType,
+  addFilter,
   isActive,
   matchesFilters,
 } from '~/helpers/combo-filters';
@@ -127,6 +132,32 @@ export default component$((props: Props) => {
   const filtersActive =
     comboFilters.value.some(isActive) || filters.some((it) => it !== '');
 
+  const filterByCombo = $((combo: ComboComponents) => {
+    const type = props.comboType!;
+    let newFilters: ComboFilter[] = [];
+    for (const direction of ['dl', 'ul'] as const) {
+      const text = comboToSearch(combo, type, direction);
+      if (text === '') continue;
+      const search = parseComboSearch(text, type, direction);
+      const changes = { text, search };
+      newFilters = addFilter(
+        newFilters,
+        `${direction}-components`,
+        [],
+        changes,
+      );
+    }
+    comboFilters.value = newFilters;
+  });
+  // The combos have pages, the other tables are all in the page
+  const getCombosCsv = $(() =>
+    columnsToCsv(
+      props.headers.map((it) => it.title),
+      props.data,
+      sortedIds.value,
+    ),
+  );
+
   const table = (
     <>
       {hasChips && (
@@ -170,84 +201,92 @@ export default component$((props: Props) => {
           />
         )}
       </div>
-      <table class="w-full table-auto border-collapse border border-gray-500 text-left dark:border-zinc-700">
-        <thead>
-          <tr>
-            {headers.map(
-              (header, columnIndex) =>
-                !emptyColumns[columnIndex] && (
-                  <th
-                    class="min-w-20 border-collapse border border-gray-500 p-1.5 align-bottom dark:border-zinc-700"
-                    key={columnIndex}
-                    aria-sort={
-                      sort.value?.column !== columnIndex
-                        ? undefined
-                        : sort.value.descending
-                          ? 'descending'
-                          : 'ascending'
-                    }
-                  >
-                    <button
-                      type="button"
-                      class="flex w-full cursor-pointer items-end justify-between gap-x-1 text-left focus:ring-2 focus:ring-gray-400 focus:outline-hidden"
-                      onClick$={() => {
-                        sort.value = nextSort(sort.value, columnIndex);
-                        selectedPage.value = 1;
-                      }}
-                    >
-                      {header.title}
-                      <span
-                        aria-hidden="true"
-                        class={
-                          sort.value?.column === columnIndex
-                            ? undefined
-                            : 'text-gray-400 dark:text-zinc-500'
-                        }
-                      >
-                        {sort.value?.column !== columnIndex
-                          ? '↕'
+      <CellActions
+        combos={props.components}
+        onFilter$={hasChips ? filterByCombo : undefined}
+      >
+        <table class="w-full table-auto border-collapse border border-gray-500 text-left dark:border-zinc-700">
+          <thead>
+            <tr>
+              {headers.map(
+                (header, columnIndex) =>
+                  !emptyColumns[columnIndex] && (
+                    <th
+                      class="min-w-20 border-collapse border border-gray-500 p-1.5 align-bottom dark:border-zinc-700"
+                      key={columnIndex}
+                      aria-sort={
+                        sort.value?.column !== columnIndex
+                          ? undefined
                           : sort.value.descending
-                            ? '↓'
-                            : '↑'}
-                      </span>
-                    </button>
-                    {!noSearch && !hasChips && (
-                      <input
-                        key={clearCount.value}
-                        aria-label={`Filter ${header.title}`}
-                        onKeyUp$={(_, ex) => {
-                          filters[columnIndex] = ex.value
-                            .replace(/\s/g, '')
-                            .toUpperCase()
-                            .trim();
+                            ? 'descending'
+                            : 'ascending'
+                      }
+                    >
+                      <button
+                        type="button"
+                        class="flex w-full cursor-pointer items-end justify-between gap-x-1 text-left focus:ring-2 focus:ring-gray-400 focus:outline-hidden"
+                        onClick$={() => {
+                          sort.value = nextSort(sort.value, columnIndex);
+                          selectedPage.value = 1;
                         }}
-                        class="float-bottom mt-1 w-full appearance-none border border-solid border-gray-500 bg-white font-normal placeholder:text-gray-400 focus:ring-2 focus:ring-gray-400 focus:outline-hidden dark:border-zinc-700 dark:bg-zinc-800 dark:placeholder:text-zinc-400"
-                      />
-                    )}
-                  </th>
-                ),
-            )}
-          </tr>
-        </thead>
-        <tbody class="align-text-top whitespace-pre">
-          {sortedIds.value
-            .slice(range.value.start, range.value.end)
-            .map((rowIndex) => (
-              <tr key={rowIndex}>
-                {data.map(
-                  (column, columnIndex) =>
-                    !emptyColumns[columnIndex] && (
-                      <td
-                        class="border-collapse border border-gray-500 p-1.5 dark:border-zinc-700"
-                        key={rowIndex + '-' + columnIndex}
-                        dangerouslySetInnerHTML={column[rowIndex]}
-                      />
-                    ),
-                )}
-              </tr>
-            ))}
-        </tbody>
-      </table>
+                      >
+                        {header.title}
+                        <span
+                          aria-hidden="true"
+                          class={
+                            sort.value?.column === columnIndex
+                              ? undefined
+                              : 'text-gray-400 dark:text-zinc-500'
+                          }
+                        >
+                          {sort.value?.column !== columnIndex
+                            ? '↕'
+                            : sort.value.descending
+                              ? '↓'
+                              : '↑'}
+                        </span>
+                      </button>
+                      {!noSearch && !hasChips && (
+                        <input
+                          key={clearCount.value}
+                          aria-label={`Filter ${header.title}`}
+                          onKeyUp$={(_, ex) => {
+                            filters[columnIndex] = ex.value
+                              .replace(/\s/g, '')
+                              .toUpperCase()
+                              .trim();
+                          }}
+                          class="float-bottom mt-1 w-full appearance-none border border-solid border-gray-500 bg-white font-normal placeholder:text-gray-400 focus:ring-2 focus:ring-gray-400 focus:outline-hidden dark:border-zinc-700 dark:bg-zinc-800 dark:placeholder:text-zinc-400"
+                        />
+                      )}
+                    </th>
+                  ),
+              )}
+            </tr>
+          </thead>
+          <tbody class="align-text-top whitespace-pre">
+            {sortedIds.value
+              .slice(range.value.start, range.value.end)
+              .map((rowIndex) => (
+                <tr
+                  key={rowIndex}
+                  data-row={props.components ? rowIndex : undefined}
+                >
+                  {data.map(
+                    (column, columnIndex) =>
+                      !emptyColumns[columnIndex] && (
+                        <td
+                          class="border-collapse border border-gray-500 p-1.5 dark:border-zinc-700"
+                          key={rowIndex + '-' + columnIndex}
+                          dangerouslySetInnerHTML={column[rowIndex]}
+                        />
+                      ),
+                  )}
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </CellActions>
     </>
   );
 
@@ -256,7 +295,12 @@ export default component$((props: Props) => {
   } else {
     return (
       <details open={false}>
-        <summary class="mt-10 text-xl font-bold">{title}</summary>
+        <SectionTitle
+          title={title}
+          rows={totalCombos.value}
+          isFiltered={filtersActive}
+          getText$={props.components ? getCombosCsv : undefined}
+        />
         {table}
       </details>
     );
