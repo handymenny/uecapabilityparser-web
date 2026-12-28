@@ -2,6 +2,7 @@ import { component$ } from '@builder.io/qwik';
 import type { IUeCapabilityFilter } from '~/@types/uecapabilityparser';
 import FilterTable from './filter-table';
 import CellActions from './cell-actions';
+import SectionTitle from './section-title';
 
 interface Props {
   filters?: IUeCapabilityFilter[];
@@ -15,7 +16,7 @@ export default component$(({ filters, title }: Props) => {
 
   return (
     <details open={false}>
-      <summary class="mt-10 mb-2 text-xl font-bold">{title}</summary>
+      <SectionTitle title={title} />
       <CellActions>
         {filters.map((filter, index) => (
           <FilterTable key={index} filter={filter} />

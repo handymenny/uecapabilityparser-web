@@ -21,3 +21,31 @@ export const rowText = (row: HTMLTableRowElement) =>
   [...row.cells]
     .map((it) => escapeFormula(cellText(it).replace(/\s+/g, ' ')))
     .join('\t');
+
+/** CSV with tab as separator */
+function toCsv(rows: string[][]) {
+  const quote = (value: string) =>
+    /[\t"\r\n]/.test(value)
+  ? `"${value.replace(/"/g, '""')}"`
+  : value;
+  
+  return rows
+    .map((row) => row.map(escapeFormula).map(quote).join('\t'))
+    .join('\n');
+}
+
+/** The titles and the tables of a section, as they are in the page */
+export function sectionToCsv(section: Element) {
+  // The first one is the title of the section itself
+  const [, ...parts] = section.querySelectorAll(
+    'summary, table, details > span',
+  );
+  return parts
+    .filter((it) => !it.parentElement!.closest('table'))
+    .map((it) =>
+      it instanceof HTMLTableElement
+        ? toCsv([...it.rows].map((row) => [...row.cells].map(cellText)))
+        : toCsv([[cellText(it)]]),
+    )
+    .join('\n');
+}

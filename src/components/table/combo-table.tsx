@@ -8,6 +8,7 @@ import {
 import Pagination from './pagination';
 import ComboFilters from './combo-filters';
 import CellActions from './cell-actions';
+import SectionTitle from './section-title';
 import {
   type ComboComponents,
   type ComboFilter,
@@ -259,7 +260,15 @@ export default component$((props: Props) => {
   } else {
     return (
       <details open={false}>
-        <summary class="mt-10 mb-2 text-xl font-bold">{title}</summary>
+        {props.components ? (
+          <summary class="mt-10 mb-2 text-xl font-bold">{title}</summary>
+        ) : (
+          <SectionTitle
+            title={title}
+            rows={totalCombos.value}
+            isFiltered={filtersActive}
+          />
+        )}
         {table}
       </details>
     );

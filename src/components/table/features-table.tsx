@@ -2,6 +2,7 @@ import { component$ } from '@builder.io/qwik';
 import type { Capabilities } from '~/@types/uecapabilityparser';
 import { getFeatures, splitBands } from '~/helpers/features';
 import CellActions from './cell-actions';
+import SectionTitle from './section-title';
 
 interface Props {
   capabilities?: Capabilities;
@@ -20,7 +21,7 @@ export default component$(({ capabilities, title }: Props) => {
 
   return (
     <details open={false}>
-      <summary class="mt-10 mb-2 text-xl font-bold">{title}</summary>
+      <SectionTitle title={title} />
       <CellActions>
         {groups.map((group) => (
           <details key={group.title} open={true} class="ml-3">
