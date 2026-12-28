@@ -168,10 +168,14 @@ function toCarriers(component: ComponentLte | ComponentNr, nr: boolean) {
     component.modulationUl,
     maxBwUl,
   );
-  if (!dl || !ul || (nr && !maxScs)) return undefined;
+  if (!dl || !ul) return undefined;
+
+  const scs = nr
+    ? (maxScs ?? (isFr2Band(band) ? 120 : isTddBand(band, true) ? 30 : 15))
+    : 15;
 
   return [...Array(Math.max(dl.length, ul.length)).keys()].map((i) => ({
-    card: toCard(band, nr, nr ? maxScs! : 15, dl[i], ul[i]),
+    card: toCard(band, nr, scs, dl[i], ul[i]),
     modulationKnown: [dl[i], ul[i]].every((it) => !it || it.mod !== undefined),
   }));
 }
