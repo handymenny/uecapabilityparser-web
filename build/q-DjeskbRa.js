@@ -1,0 +1,1 @@
+(function(t){t.CSV="/csv/",t.PARSEMULTIPART="/parse/multiPart",t.STATUS="/status",t.STORE="/store/",t.THROUGHPUT="https://handymenny.github.io/throughput-calculator/"})(a||(a={}));var a;export{a as E};

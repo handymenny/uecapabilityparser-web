@@ -1,0 +1,1 @@
+import{m as a}from"./q-DcufG71d.js";import{S as p}from"./q-DcufG71d.js";const c=async(t,e="text")=>{const[o,r]=a();try{await navigator.clipboard.writeText(t)}catch{prompt(`Copy ${e}`,t);return}o.value=e,window.clearTimeout(r.value),r.value=window.setTimeout(()=>o.value=void 0,2e3)};export{p as _hW,c as s_kO7lLCyPfts};

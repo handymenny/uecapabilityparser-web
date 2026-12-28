@@ -1,0 +1,1 @@
+import{_ as s}from"./q-BKZ00VYc.js";import{d as t,F as e}from"./q-DcufG71d.js";function c(){const o=t(),r=t();return{copied:o,copy:e(()=>s(()=>import("./q-BpM5bR2T.js"),[]),"s_kO7lLCyPfts",[o,r])}}export{c as u};
