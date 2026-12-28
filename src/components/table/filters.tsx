@@ -15,7 +15,7 @@ export default component$(({ filters, title }: Props) => {
 
   return (
     <details open={false}>
-      <summary class="mt-10 text-xl font-bold">{title}</summary>
+      <summary class="mt-10 mb-2 text-xl font-bold">{title}</summary>
       <CellActions>
         {filters.map((filter, index) => (
           <FilterTable key={index} filter={filter} />

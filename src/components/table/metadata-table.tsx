@@ -78,7 +78,7 @@ export default component$(({ cap, title }: Props) => {
 
   return (
     <details open={true}>
-      <summary class="mt-10 text-xl font-bold">{title}</summary>
+      <summary class="mt-10 mb-2 text-xl font-bold">{title}</summary>
       <CellActions>
         <table class="w-full table-auto border-collapse border border-gray-500 text-left dark:border-zinc-700">
           <tbody class="align-text-top whitespace-pre">

@@ -259,7 +259,7 @@ export default component$((props: Props) => {
   } else {
     return (
       <details open={false}>
-        <summary class="mt-10 text-xl font-bold">{title}</summary>
+        <summary class="mt-10 mb-2 text-xl font-bold">{title}</summary>
         {table}
       </details>
     );

@@ -20,11 +20,11 @@ export default component$(({ capabilities, title }: Props) => {
 
   return (
     <details open={false}>
-      <summary class="mt-10 text-xl font-bold">{title}</summary>
+      <summary class="mt-10 mb-2 text-xl font-bold">{title}</summary>
       <CellActions>
         {groups.map((group) => (
           <details key={group.title} open={true} class="ml-3">
-            <summary class="mt-5 text-[1.2rem]/7 font-bold">
+            <summary class="mt-5 mb-1 text-[1.2rem]/7 font-bold">
               {group.title}
             </summary>
             <table class="w-full table-auto border-collapse border border-gray-500 text-left dark:border-zinc-700">
