@@ -110,7 +110,7 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
           placeholder={'Search logs'}
           hidden={false}
           disabled={false}
-          onKeyUp$={(value: string) => {
+          onText$={(value: string) => {
             searchValue.value = value;
             updateSearch();
           }}
