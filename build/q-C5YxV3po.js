@@ -1,1 +1,0 @@
-import{m as i}from"./q-DcufG71d.js";import{S as h}from"./q-DcufG71d.js";import{i as o,a as r}from"./q-CkkRdpp1.js";const p=async()=>{const[t,a,e]=i();for(o(a.searchId,["description","timestamp"],a.data).then(()=>e());await t(document);)await r(200)};export{h as _hW,p as s_001hMYRL094};
