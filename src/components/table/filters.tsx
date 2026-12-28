@@ -1,6 +1,7 @@
 import { component$ } from '@builder.io/qwik';
 import type { IUeCapabilityFilter } from '~/@types/uecapabilityparser';
 import FilterTable from './filter-table';
+import CellActions from './cell-actions';
 
 interface Props {
   filters?: IUeCapabilityFilter[];
@@ -15,10 +16,11 @@ export default component$(({ filters, title }: Props) => {
   return (
     <details open={false}>
       <summary class="mt-10 text-xl font-bold">{title}</summary>
-
-      {filters.map((filter, index) => (
-        <FilterTable key={index} filter={filter} />
-      ))}
+      <CellActions>
+        {filters.map((filter, index) => (
+          <FilterTable key={index} filter={filter} />
+        ))}
+      </CellActions>
     </details>
   );
 });
