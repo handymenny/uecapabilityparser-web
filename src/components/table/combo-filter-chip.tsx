@@ -93,9 +93,11 @@ export default component$((props: Props) => {
   const error = useSignal<string | undefined>();
   const input = useSignal<HTMLInputElement>();
 
-  // The chip has just been added, let the user type
+  // The chip has just been added, let the user type if it's empty
   // eslint-disable-next-line qwik/no-use-visible-task
-  useVisibleTask$(() => input.value?.focus());
+  useVisibleTask$(() => {
+    if (!filter.text) input.value?.focus();
+  });
 
   const shortLabel = getShortLabel(filter.kind, type);
   const directionSelect = direction && (
@@ -141,6 +143,7 @@ export default component$((props: Props) => {
           ref={input}
           id={id}
           type="text"
+          value={filter.text}
           autocomplete="off"
           placeholder={`e.g. ${examples[type][direction!]}`}
           aria-invalid={error.value !== undefined}
@@ -150,10 +153,11 @@ export default component$((props: Props) => {
             try {
               const search = parseComboSearch(element.value, type, direction);
               error.value = undefined;
-              onChange$({ search });
+              onChange$({ search, text: element.value });
             } catch (err) {
-              // Keep the previous search while the text is incomplete
               if (!(err instanceof ComboSearchError)) throw err;
+              // Keep the previous search while the text is incomplete
+              onChange$({ text: element.value });
             }
           }}
           onChange$={(_, element) => {

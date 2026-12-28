@@ -74,6 +74,8 @@ export interface ComboFilter {
   /** Empty if the filter is not set yet */
   value: string;
   scope: string;
+  /** Text of the components mode, also when it can't be parsed */
+  text?: string;
   /** Parsed value, for the components mode */
   search: SearchComponent[];
   /** For the list mode */
@@ -459,6 +461,34 @@ export function getScopeLabel(
   }
   const { label, labelUl } = scopes[scope];
   return (direction === 'ul' && labelUl) || label;
+}
+
+/** Never used again, or a new filter would get the state of an old one */
+let nextId = 0;
+
+/** Add a filter with its initial value to the ones of a table */
+export function addFilter(
+  filters: ComboFilter[],
+  kind: string,
+  values: string[] = [],
+  changes: Partial<ComboFilter> = {},
+): ComboFilter[] {
+  const { mode, typed, exact } = filterKinds[kind];
+  return [
+    ...filters,
+    {
+      id: nextId++,
+      kind,
+      operator: exact ? '=' : '>=',
+      value: mode === 'components' || typed ? '' : (values.at(-1) ?? ''),
+      scope: 'any',
+      search: [],
+      selected: [],
+      match: 'any',
+      txSwitch: { release: '', mode: '', option: '', pair: '' },
+      ...changes,
+    },
+  ];
 }
 
 const sum = (array: number[]) => array.reduce((acc, it) => acc + it, 0);

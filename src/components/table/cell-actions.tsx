@@ -1,4 +1,12 @@
-import { $, Slot, component$, sync$, useSignal } from '@builder.io/qwik';
+import {
+  type QRL,
+  $,
+  Slot,
+  component$,
+  sync$,
+  useSignal,
+} from '@builder.io/qwik';
+import type { ComboComponents } from '~/helpers/combo-filters';
 import { cellText, rowText } from '~/helpers/table-text';
 import { useCopy } from '~/helpers/use-copy';
 
@@ -27,8 +35,10 @@ const actionClass =
   'min-w-20 grow p-2 sm:min-w-24 sm:px-3 text-center hover:bg-zinc-700 focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:outline-hidden focus-visible:ring-inset dark:hover:bg-slate-700';
 
 interface Props {
-  /** The row is a combo, a cell alone isn't useful */
-  isCombos?: boolean;
+  /** Components of each row, only for the tables of combos */
+  combos?: ComboComponents[];
+  /** Filter the table by the components of the combo, if it has the filters */
+  onFilter$?: QRL<(combo: ComboComponents) => void>;
 }
 
 /** Popup with the actions of the selected row, for the tables in the slot */
@@ -36,12 +46,15 @@ export default component$((props: Props) => {
   const root = useSignal<HTMLDivElement>();
   const popup = useSignal<HTMLDivElement>();
   const selected = useSignal<HTMLTableCellElement>();
+  /** Undefined if the table has no combos */
+  const combo = useSignal<ComboComponents>();
   const { copied, copy } = useCopy();
 
   const open = $((cell: HTMLTableCellElement) => {
     selected.value?.removeAttribute('data-selected');
     cell.setAttribute('data-selected', '');
     selected.value = cell;
+    combo.value = props.combos?.[Number(cell.closest('tr')!.dataset.row)];
     copied.value = undefined;
     popup.value?.showPopover();
   });
@@ -128,7 +141,7 @@ export default component$((props: Props) => {
         }}
       >
         <div class="flex divide-x divide-zinc-600 dark:divide-slate-500">
-          {!props.isCombos && (
+          {!props.combos && (
             <button
               type="button"
               class={actionClass}
@@ -149,6 +162,18 @@ export default component$((props: Props) => {
           >
             {copied.value === 'row' ? 'Copied' : 'Copy row'}
           </button>
+          {combo.value && props.onFilter$ && (
+            <button
+              type="button"
+              class={actionClass}
+              onClick$={() => {
+                props.onFilter$?.(combo.value!);
+                popup.value?.hidePopover();
+              }}
+            >
+              Use as filter
+            </button>
+          )}
         </div>
         <span role="status" class="sr-only">
           {copied.value && 'Copied'}

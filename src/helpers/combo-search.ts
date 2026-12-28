@@ -4,7 +4,7 @@ import type {
   ComponentNr,
   Mimo,
 } from '~/@types/uecapabilityparser';
-import type { ComboType } from './combo-filters';
+import type { ComboComponents, ComboType } from './combo-filters';
 import { bwClassCCs, meetsMinimums, perCarrier } from './combos';
 
 type Component = ComponentLte | ComponentNr;
@@ -157,6 +157,26 @@ export function parseComboSearch(
     return components.map(({ dl, ...others }) => ({ ...others, ul: dl }));
   }
   return components;
+}
+
+/**
+ * Bands and classes of a direction of a combo, as parseComboSearch reads them,
+ * for example "3A + n78A". Empty if the combo doesn't have the direction.
+ */
+export function comboToSearch(
+  { lte, nr }: ComboComponents,
+  type: ComboType,
+  direction: 'dl' | 'ul',
+) {
+  const toText = (component: Component, prefix: string) => {
+    const { band, bwClassDl, bwClassUl } = component;
+    const bwClass = direction === 'dl' ? bwClassDl : bwClassUl;
+    return bwClass ? [prefix + band + bwClass] : [];
+  };
+  return [
+    ...lte.flatMap((it) => toText(it, '')),
+    ...nr.flatMap((it) => toText(it, type === 'endc' ? 'n' : '')),
+  ].join(' + ');
 }
 
 /** Check that the carriers, in any order, have at least the required values. */

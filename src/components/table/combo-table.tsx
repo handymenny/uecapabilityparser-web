@@ -8,12 +8,14 @@ import {
 import Pagination from './pagination';
 import ComboFilters from './combo-filters';
 import CellActions from './cell-actions';
+import { comboToSearch, parseComboSearch } from '~/helpers/combo-search';
 import SectionTitle from './section-title';
 import { columnsToCsv } from '~/helpers/table-text';
 import {
   type ComboComponents,
   type ComboFilter,
   type ComboType,
+  addFilter,
   isActive,
   matchesFilters,
 } from '~/helpers/combo-filters';
@@ -130,6 +132,23 @@ export default component$((props: Props) => {
   const filtersActive =
     comboFilters.value.some(isActive) || filters.some((it) => it !== '');
 
+  const filterByCombo = $((combo: ComboComponents) => {
+    const type = props.comboType!;
+    let newFilters: ComboFilter[] = [];
+    for (const direction of ['dl', 'ul'] as const) {
+      const text = comboToSearch(combo, type, direction);
+      if (text === '') continue;
+      const search = parseComboSearch(text, type, direction);
+      const changes = { text, search };
+      newFilters = addFilter(
+        newFilters,
+        `${direction}-components`,
+        [],
+        changes,
+      );
+    }
+    comboFilters.value = newFilters;
+  });
   // The combos have pages, the other tables are all in the page
   const getCombosCsv = $(() =>
     columnsToCsv(
@@ -182,7 +201,10 @@ export default component$((props: Props) => {
           />
         )}
       </div>
-      <CellActions isCombos={!!props.components}>
+      <CellActions
+        combos={props.components}
+        onFilter$={hasChips ? filterByCombo : undefined}
+      >
         <table class="w-full table-auto border-collapse border border-gray-500 text-left dark:border-zinc-700">
           <thead>
             <tr>
@@ -246,7 +268,10 @@ export default component$((props: Props) => {
             {sortedIds.value
               .slice(range.value.start, range.value.end)
               .map((rowIndex) => (
-                <tr key={rowIndex}>
+                <tr
+                  key={rowIndex}
+                  data-row={props.components ? rowIndex : undefined}
+                >
                   {data.map(
                     (column, columnIndex) =>
                       !emptyColumns[columnIndex] && (
