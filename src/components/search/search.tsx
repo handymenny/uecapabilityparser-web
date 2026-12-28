@@ -7,11 +7,11 @@ interface Props {
   name?: string;
   disabled?: boolean;
   hidden?: boolean;
-  onKeyUp$?: PropFunction<(value: string) => void>;
+  onText$?: PropFunction<(value: string) => void>;
 }
 
 export default component$((props: Props) => {
-  const { label, placeholder, name, disabled, hidden, onKeyUp$ } = props;
+  const { label, placeholder, name, disabled, hidden, onText$ } = props;
   const randId = useId();
   const id = `text-search-${randId}`;
 
@@ -27,8 +27,8 @@ export default component$((props: Props) => {
         class={`h-full w-full appearance-none border-2 border-solid border-black bg-white p-2 pl-10 text-lg placeholder:text-gray-400 focus:ring-3 focus:ring-gray-400 focus:outline-hidden disabled:bg-gray-300 disabled:opacity-70 dark:border-zinc-600 dark:bg-zinc-800 dark:placeholder:text-zinc-400 dark:disabled:bg-zinc-700 ${hiddenCssClass}`}
         name={name}
         disabled={disabled}
-        onKeyUp$={(_, currentTarget) => {
-          onKeyUp$ && onKeyUp$(currentTarget.value);
+        onInput$={(_, currentTarget) => {
+          onText$?.(currentTarget.value);
         }}
       />
       <SearchIcon
