@@ -6,7 +6,10 @@ import {
   sync$,
   useSignal,
 } from '@builder.io/qwik';
+import { ExternalLinkIcon } from 'qwik-feather-icons';
 import type { ComboComponents } from '~/helpers/combo-filters';
+import { Endpoints } from '~/helpers/endpoints';
+import { throughputCards, throughputLink } from '~/helpers/throughput-link';
 import { cellText, rowText } from '~/helpers/table-text';
 import { useCopy } from '~/helpers/use-copy';
 
@@ -48,13 +51,20 @@ export default component$((props: Props) => {
   const selected = useSignal<HTMLTableCellElement>();
   /** Undefined if the table has no combos */
   const combo = useSignal<ComboComponents>();
+  /** Null if the selected combo can't have a link */
+  const throughput = useSignal<ReturnType<typeof throughputCards> | null>();
   const { copied, copy } = useCopy();
 
   const open = $((cell: HTMLTableCellElement) => {
+    const newCombo = props.combos?.[Number(cell.closest('tr')!.dataset.row)];
+    throughput.value =
+      newCombo && Endpoints.THROUGHPUT
+        ? (throughputCards(newCombo) ?? null)
+        : undefined;
     selected.value?.removeAttribute('data-selected');
     cell.setAttribute('data-selected', '');
     selected.value = cell;
-    combo.value = props.combos?.[Number(cell.closest('tr')!.dataset.row)];
+    combo.value = newCombo;
     copied.value = undefined;
     popup.value?.showPopover();
   });
@@ -173,6 +183,30 @@ export default component$((props: Props) => {
             >
               Use as filter
             </button>
+          )}
+          {throughput.value && (
+            <button
+              type="button"
+              class={actionClass}
+              onClick$={async () => {
+                const { cards } = throughput.value!;
+                const link = await throughputLink(Endpoints.THROUGHPUT, cards);
+                window.open(link, '_blank', 'noreferrer');
+              }}
+              title={
+                throughput.value.modulationKnown
+                  ? undefined
+                  : 'Modulation unknown, the calculator uses its default'
+              }
+            >
+              Throughput
+              <ExternalLinkIcon size={14} class="ml-1 inline align-[-2px]" />
+            </button>
+          )}
+          {throughput.value === null && (
+            <span class="p-2 text-zinc-400 sm:px-3 dark:text-slate-300">
+              No throughput
+            </span>
           )}
         </div>
         <span role="status" class="sr-only">
