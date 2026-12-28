@@ -28,6 +28,7 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
   };
 
   const searchValue = useSignal('');
+  const searchTimer = useSignal<number>();
   const filteredData = useSignal<LibraryItem[]>(data);
   const total = data.length;
   const count = useSignal<number>(Math.min(total, 60));
@@ -112,7 +113,9 @@ export default component$(({ data, searchId, advancedSearchMode }: Props) => {
           disabled={false}
           onText$={(value: string) => {
             searchValue.value = value;
-            updateSearch();
+            // Don't search at every change, e.g. while a key is held down
+            clearTimeout(searchTimer.value);
+            searchTimer.value = window.setTimeout(() => updateSearch(), 150);
           }}
         />
       </div>
