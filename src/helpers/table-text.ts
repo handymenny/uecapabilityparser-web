@@ -25,10 +25,8 @@ export const rowText = (row: HTMLTableRowElement) =>
 /** CSV with tab as separator */
 function toCsv(rows: string[][]) {
   const quote = (value: string) =>
-    /[\t"\r\n]/.test(value)
-  ? `"${value.replace(/"/g, '""')}"`
-  : value;
-  
+    /[\t"\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+
   return rows
     .map((row) => row.map(escapeFormula).map(quote).join('\t'))
     .join('\n');
