@@ -97,7 +97,8 @@ export default component$((props: Props) => {
     return props.data[column].map((cell) => getSortKey(cell, mode));
   });
   const sortedIds = useComputed$(() =>
-    sort.value === null
+    // The sort keys may not be ready yet, sortedIds is recomputed when they are
+    sort.value === null || sortKeys.value.length === 0
       ? validIds.value
       : sortRows(validIds.value, sortKeys.value, sort.value.descending),
   );

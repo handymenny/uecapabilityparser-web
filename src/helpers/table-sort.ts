@@ -85,6 +85,10 @@ export function sortRows(
   keys: SortKey[],
   descending: boolean,
 ) {
+  if (keys.length === 0) {
+    return [...rowIds];
+  }
+
   return [...rowIds].sort((a, b) => {
     const keyA = keys[a];
     const keyB = keys[b];
