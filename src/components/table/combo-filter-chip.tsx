@@ -295,6 +295,7 @@ export default component$((props: Props) => {
         <ChipSelect
           id={id}
           options={withSelected(props.values, filter.value).map(toOption)}
+          placeholder="Select"
           selected={filter.value}
           onChange$={(value) => onChange$({ value })}
         />

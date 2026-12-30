@@ -11,12 +11,23 @@ interface Props {
   selected: string;
   /** Go back to the first option after each choice */
   resets?: boolean;
+  /** Shown when no option is selected */
+  placeholder?: string;
   onChange$: PropFunction<(value: string) => void>;
 }
 
 /** A select without borders, to be used inside a filter chip. */
 export default component$((props: Props) => {
-  const { id, label, options, bands, selected, resets, onChange$ } = props;
+  const {
+    id,
+    label,
+    options,
+    bands,
+    selected,
+    resets,
+    placeholder,
+    onChange$,
+  } = props;
 
   const renderOptions = (items: FilterOption[]) =>
     items.map((it) => (
@@ -44,6 +55,11 @@ export default component$((props: Props) => {
           onChange$(value);
         }}
       >
+        {selected === '' && !options.some((it) => it.value === '') && (
+          <option value="" hidden selected>
+            {placeholder}
+          </option>
+        )}
         {renderOptions(options)}
         {bands && bands.length > 0 && (
           <optgroup label="Band">{renderOptions(bands)}</optgroup>
