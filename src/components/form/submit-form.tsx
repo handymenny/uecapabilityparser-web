@@ -14,6 +14,24 @@ import ConfirmWarnings from '../modal/confirm-warnings';
 import { AlertException } from '~/helpers/alert';
 import { checkDescription } from '~/helpers/description';
 
+const hiddenWarningsKey = 'hideSubmitWarnings';
+
+const areSubmitWarningsHidden = () => {
+  try {
+    return localStorage.getItem(hiddenWarningsKey) === 'true';
+  } catch {
+    return false;
+  }
+};
+
+const hideSubmitWarnings = () => {
+  try {
+    localStorage.setItem(hiddenWarningsKey, 'true');
+  } catch {
+    // Storage can be disabled
+  }
+};
+
 export default component$(() => {
   const resultData = useSignal<Capabilities[] | undefined>(undefined);
   const resultGroupDescription = useSignal<string | undefined>(undefined);
@@ -98,7 +116,7 @@ export default component$(() => {
     }
     warnings.value = [...warnings.value, ...hints];
     checking.value = false;
-    if (warnings.value.length > 0) {
+    if (warnings.value.length > 0 && !areSubmitWarningsHidden()) {
       showWarnings.value = true;
     } else {
       await submitFun(form);
@@ -181,7 +199,10 @@ export default component$(() => {
       <ConfirmWarnings
         show={showWarnings}
         warnings={warnings.value}
-        onConfirm$={async () => {
+        onConfirm$={async (doNotShowAgain) => {
+          if (doNotShowAgain) {
+            hideSubmitWarnings();
+          }
           if (formRef.value) await submitFun(formRef.value);
         }}
       />

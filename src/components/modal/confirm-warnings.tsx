@@ -1,17 +1,20 @@
-import { component$ } from '@builder.io/qwik';
+import { component$, useSignal } from '@builder.io/qwik';
 import type { PropFunction, Signal } from '@builder.io/qwik';
 import Alert from './alert';
 import Button from '~/components/inputs/button';
+import CheckboxInput from '~/components/inputs/checkbox-input';
 import { markdownToHtml } from '~/helpers/alert';
 import type { FormWarning } from '~/helpers/input-warning';
 
 interface Props {
   show: Signal<boolean>;
   warnings: FormWarning[];
-  onConfirm$: PropFunction<() => void>;
+  onConfirm$: PropFunction<(hideWarnings: boolean) => void>;
 }
 
 export default component$(({ show, warnings, onConfirm$ }: Props) => {
+  const doNotShowAgain = useSignal(false);
+
   return (
     <Alert show={show} title="Check before submitting">
       {warnings.map((it) => (
@@ -23,11 +26,19 @@ export default component$(({ show, warnings, onConfirm$ }: Props) => {
           />
         </div>
       ))}
-      <div class="flex gap-x-4">
+      <CheckboxInput
+        label="Do not show again"
+        value={doNotShowAgain.value}
+        onInput$={(checked) => {
+          doNotShowAgain.value = checked;
+        }}
+      />
+      <div class="mt-4 flex gap-x-4">
         <Button
           type="button"
           label="Go back"
           onClick$={() => {
+            doNotShowAgain.value = false;
             show.value = false;
           }}
         />
@@ -35,8 +46,10 @@ export default component$(({ show, warnings, onConfirm$ }: Props) => {
           type="button"
           label="Submit anyway"
           onClick$={() => {
+            const hideWarnings = doNotShowAgain.value;
+            doNotShowAgain.value = false;
             show.value = false;
-            onConfirm$();
+            onConfirm$(hideWarnings);
           }}
         />
       </div>
