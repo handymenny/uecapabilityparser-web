@@ -5,11 +5,16 @@ import {
   useResource$,
   useSignal,
   useStore,
+  useVisibleTask$,
 } from '@builder.io/qwik';
 import type { DocumentHead } from '@builder.io/qwik-city';
 import { isServer } from '@builder.io/qwik/build';
 import axios from 'axios';
-import type { LibraryIndex, Query } from '~/@types/uecapabilityparser';
+import type {
+  Criteria,
+  LibraryIndex,
+  Query,
+} from '~/@types/uecapabilityparser';
 import LibraryGrid from '~/components/grid/libraryGrid';
 import Title from '~/components/header/title';
 import Alert from '~/components/modal/alert';
@@ -19,10 +24,31 @@ import { AlertException, markdownToHtml } from '~/helpers/alert';
 import { getWordTypes } from '~/helpers/description';
 import { Endpoints } from '~/helpers/endpoints';
 import { getLibraryItems } from '~/helpers/library';
+import { encodeFilter, parseFilter } from '~/helpers/search-link';
 import { StatusHelper } from '~/helpers/status';
 
 export default component$(() => {
   const query = useStore<Query>({ criteriaList: [] });
+  /** Search of the link that opened this page */
+  const linked = useSignal<Criteria[] | undefined>();
+  const showAlert = useSignal<boolean>(false);
+  const alertMessage = useSignal<string>('');
+
+  // eslint-disable-next-line qwik/no-use-visible-task
+  useVisibleTask$(
+    async () => {
+      const filter = new URLSearchParams(window.location.search).get('filter');
+      if (!filter) return;
+      linked.value = await parseFilter(filter);
+      if (linked.value) {
+        query.criteriaList = linked.value;
+      } else {
+        alertMessage.value = 'The search of this link is wrong or incomplete';
+        showAlert.value = true;
+      }
+    },
+    { strategy: 'document-ready' },
+  );
 
   const getList = $(async (query: Query) => {
     const url = Endpoints.STORE + 'list/filtered';
@@ -38,6 +64,13 @@ export default component$(() => {
       // In parallel with the list, that needs them
       getWordTypes();
       const response = await axios.post(url, query);
+      try {
+        const filter = await encodeFilter(query.criteriaList);
+        // To share the search, and to find it again after going back from a log
+        history.replaceState(history.state, '', `?filter=${filter}`);
+      } catch (err) {
+        console.error(err);
+      }
       return getLibraryItems(response.data as LibraryIndex);
     } catch (err: any) {
       if (axios.isAxiosError(err)) {
@@ -67,14 +100,16 @@ export default component$(() => {
   });
 
   const spinner = <CircleSpinner centered={true} />;
-  const showAlert = useSignal<boolean>(false);
-  const alertMessage = useSignal<string>('');
 
   return (
     <>
       <Title text="Advanced Search" />
       <div class={'flex flex-1 flex-col'}>
-        <AdvancedsearchForm query={query} />
+        <AdvancedsearchForm
+          key={linked.value ? 'linked' : 'empty'}
+          query={query}
+          initial={linked.value}
+        />
         <Alert title="Error" show={showAlert}>
           <p dangerouslySetInnerHTML={alertMessage.value} />
         </Alert>
