@@ -10,7 +10,7 @@ import { bwClassCCs, meetsMinimums, perCarrier } from './combos';
 type Component = ComponentLte | ComponentNr;
 
 /** Class, minimum layers and minimum bandwidths of the carriers. */
-interface ComponentSpec {
+export interface ComponentSpec {
   /** Any class if missing */
   bwClass?: string;
   mimo?: number[];
