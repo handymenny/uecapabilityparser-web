@@ -437,6 +437,7 @@ export enum FieldType {
   strings = "strings",
   bandDetails = "bandDetails",
   combos = "combos",
+  comboFilter = "comboFilter",
 }
 
 export type RequestCsv =
@@ -546,7 +547,9 @@ export enum Comparator {
   EQUALS = "EQUALS",
   NOT_EQUALS = "NOT_EQUALS",
   GREATER = "GREATER",
+  GREATER_OR_EQUAL = "GREATER_OR_EQUAL",
   LESS = "LESS",
+  LESS_OR_EQUAL = "LESS_OR_EQUAL",
   CONTAINS = "CONTAINS",
   NOT_CONTAINS = "NOT_CONTAINS",
   IS_EMPTY = "IS_EMPTY",
@@ -608,13 +611,20 @@ export namespace IBandDetailsValue {
 }
 
 export type IComboValue =
+  | IComboValue.filters
   | IComboValue.mrdc
   | IComboValue.simple;
 
 export namespace IComboValue {
   export enum Type {
+    filters = "filters",
     mrdc = "mrdc",
     simple = "simple",
+  }
+  
+  export interface filters {
+    type: IComboValue.Type.filters;
+    filters: IComboFilter[];
   }
   
   export interface mrdc {
@@ -629,6 +639,82 @@ export namespace IComboValue {
     type: IComboValue.Type.simple;
     dl: IComponentValue[];
     ul: IComponentValue[];
+  }
+}
+
+export type IComboFilter =
+  | IComboFilter.bcs
+  | IComboFilter.carrierNumber
+  | IComboFilter.combo
+  | IComboFilter.components
+  | IComboFilter.modulation
+  | IComboFilter.scs
+  | IComboFilter.totalNumber
+  | IComboFilter.ulTxSwitch;
+
+export namespace IComboFilter {
+  export enum Type {
+    bcs = "bcs",
+    carrierNumber = "carrierNumber",
+    combo = "combo",
+    components = "components",
+    modulation = "modulation",
+    scs = "scs",
+    totalNumber = "totalNumber",
+    ulTxSwitch = "ulTxSwitch",
+  }
+  
+  export interface bcs {
+    type: IComboFilter.Type.bcs;
+    field: ComboFieldBcs;
+    match: Comparator;
+    value: string[];
+  }
+  
+  export interface carrierNumber {
+    type: IComboFilter.Type.carrierNumber;
+    field: ComboFieldCarrierNumber;
+    operator: Comparator;
+    value: number;
+    target?: CarrierTarget;
+  }
+  
+  export interface combo {
+    type: IComboFilter.Type.combo;
+    value: IComboValue;
+  }
+  
+  export interface components {
+    type: IComboFilter.Type.components;
+    components: ComponentFilter[];
+  }
+  
+  export interface modulation {
+    type: IComboFilter.Type.modulation;
+    field: ComboFieldModulation;
+    operator: Comparator;
+    value: ModulationOrder;
+  }
+  
+  export interface scs {
+    type: IComboFilter.Type.scs;
+    operator: Comparator;
+    value: number;
+  }
+  
+  export interface totalNumber {
+    type: IComboFilter.Type.totalNumber;
+    field: ComboFieldTotalNumber;
+    operator: Comparator;
+    value: number;
+  }
+  
+  export interface ulTxSwitch {
+    type: IComboFilter.Type.ulTxSwitch;
+    minRelease?: number | null;
+    mode?: UplinkTxSwitchMode | null;
+    option?: UplinkTxSwitchOption | null;
+    bands?: number[] | null;
   }
 }
 
@@ -674,4 +760,50 @@ export namespace IComponentValue {
     minMimo?: number;
     minMaxBwPerCC?: number;
   }
+}
+
+export enum ComboFieldBcs {
+  BCS = "BCS",
+  BCS_LTE = "BCS_LTE",
+  BCS_NR = "BCS_NR",
+  BCS_INTRA_ENDC = "BCS_INTRA_ENDC",
+}
+
+export enum ComboFieldCarrierNumber {
+  DL_MIMO = "DL_MIMO",
+  DL_BW = "DL_BW",
+  UL_MIMO = "UL_MIMO",
+  UL_BW = "UL_BW",
+}
+
+export interface CarrierTarget {
+  bands?: number[];
+  match?: Comparator;
+}
+
+export enum ComboFieldModulation {
+  DL_MODULATION = "DL_MODULATION",
+  UL_MODULATION = "UL_MODULATION",
+}
+
+export enum ComboFieldTotalNumber {
+  DL_TOTAL_BW = "DL_TOTAL_BW",
+  DL_CARRIERS = "DL_CARRIERS",
+  DL_STREAMS = "DL_STREAMS",
+  UL_TOTAL_BW = "UL_TOTAL_BW",
+  UL_CARRIERS = "UL_CARRIERS",
+  UL_STREAMS = "UL_STREAMS",
+}
+
+export interface ComponentFilter {
+  band: number;
+  nr: boolean;
+  dl?: ComponentFilterDirection | null;
+  ul?: ComponentFilterDirection | null;
+}
+
+export interface ComponentFilterDirection {
+  bwClass?: string | null;
+  minMimo?: number[];
+  minBw?: number[];
 }
