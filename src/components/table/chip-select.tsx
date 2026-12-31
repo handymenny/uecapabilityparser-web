@@ -6,6 +6,8 @@ interface Props {
   id?: string;
   label?: string;
   options: FilterOption[];
+  /** Options in named groups, after the other options */
+  groups?: { label: string; options: FilterOption[] }[];
   /** Shown after the other options, in their own group */
   bands?: FilterOption[];
   selected: string;
@@ -22,6 +24,7 @@ export default component$((props: Props) => {
     id,
     label,
     options,
+    groups,
     bands,
     selected,
     resets,
@@ -61,6 +64,11 @@ export default component$((props: Props) => {
           </option>
         )}
         {renderOptions(options)}
+        {groups?.map((group) => (
+          <optgroup key={group.label} label={group.label}>
+            {renderOptions(group.options)}
+          </optgroup>
+        ))}
         {bands && bands.length > 0 && (
           <optgroup label="Band">{renderOptions(bands)}</optgroup>
         )}
