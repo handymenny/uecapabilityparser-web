@@ -131,6 +131,11 @@ const LogTypeOptions: LogTypeOptions[] = [
   { value: 'P', label: 'PCAP', type: 'binary', multiOutput: true },
 ];
 
+/** Types of the stored logs, the others have more logs inside */
+export const singleLogTypeOptions = LogTypeOptions.filter(
+  (it) => !it.multiOutput,
+);
+
 export function getSupportedLogTypeOptions(supportedLogs: string[]) {
   if (supportedLogs.length > 0) {
     return LogTypeOptions.filter((it) => supportedLogs.includes(it.value));

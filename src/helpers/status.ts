@@ -75,6 +75,12 @@ export namespace StatusHelper {
     }
   };
 
+  /** Undefined if the status isn't available */
+  export const getSearchableFields = async () => {
+    const status = await getStatus();
+    return status?.searchableFields?.map((it) => it.name);
+  };
+
   export const isAdvancedSearchSupported = async () => {
     const status = await getStatus();
     if (status != null) {
