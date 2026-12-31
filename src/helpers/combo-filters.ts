@@ -7,6 +7,7 @@ import type {
 import { type SearchComponent, matchesComboSearch } from './combo-search';
 import { bwClassCCs, perCarrier } from './combos';
 import {
+  getKnownBands,
   isFddOrSdlBand,
   isFr2Band,
   isLowBand,
@@ -40,10 +41,21 @@ interface Carriers {
  */
 type Mode = 'components' | 'carrier' | 'total' | 'list' | 'tx-switch';
 
+/** The shape of the filter in the request to the server. */
+type ServerFilterType =
+  | 'components'
+  | 'bcs'
+  | 'ulTxSwitch'
+  | 'carrierNumber'
+  | 'modulation'
+  | 'totalNumber'
+  | 'scs';
+
 export interface FilterKind {
   label: string;
   group: 'Downlink' | 'Uplink' | 'Other';
   mode: Mode;
+  serverType: ServerFilterType;
   unit?: string;
   /** The log has it only for NR */
   nrOnly?: boolean;
@@ -75,7 +87,7 @@ export interface ComboFilter {
   value: string;
   scope: string;
   /** Text of the components mode, also when it can't be parsed */
-  text?: string;
+  text: string;
   /** Parsed value, for the components mode */
   search: SearchComponent[];
   /** For the list mode */
@@ -140,6 +152,7 @@ function directionKinds(direction: 'dl' | 'ul'): Record<string, FilterKind> {
       ...base,
       label: `${name} components`,
       mode: 'components',
+      serverType: 'components',
     },
     [`${direction}-mimo`]: {
       ...base,
@@ -150,6 +163,7 @@ function directionKinds(direction: 'dl' | 'ul'): Record<string, FilterKind> {
           ? 'Layers of a single carrier: 4 layers need 4Rx, 6 layers need 6Rx'
           : 'Layers of a single carrier: 2 layers need 2Tx',
       mode: 'carrier',
+      serverType: 'carrierNumber',
       unit: 'layers',
       values: mimoValues(direction),
     },
@@ -158,6 +172,7 @@ function directionKinds(direction: 'dl' | 'ul'): Record<string, FilterKind> {
       label: `${name} modulation`,
       hint: 'At least one carrier must match',
       mode: 'carrier',
+      serverType: 'modulation',
       unit: 'QAM',
       values: modulationValues(direction),
     },
@@ -168,6 +183,7 @@ function directionKinds(direction: 'dl' | 'ul'): Record<string, FilterKind> {
       label: `${name} carrier BW`,
       hint: 'Bandwidth of a single carrier',
       mode: 'carrier',
+      serverType: 'carrierNumber',
       unit: 'MHz',
       typed: true,
       values: bandwidthValues(direction),
@@ -178,6 +194,7 @@ function directionKinds(direction: 'dl' | 'ul'): Record<string, FilterKind> {
       label: `${name} total BW`,
       hint: 'Sum of the bandwidths of all the NR carriers',
       mode: 'total',
+      serverType: 'totalNumber',
       unit: 'MHz',
       typed: true,
       values: bandwidthValues(direction),
@@ -187,6 +204,7 @@ function directionKinds(direction: 'dl' | 'ul'): Record<string, FilterKind> {
       label: `${name} carriers`,
       hint: 'Number of carriers, e.g. 3C counts as 2',
       mode: 'total',
+      serverType: 'totalNumber',
       values: carrierCount(direction),
     },
     [`${direction}-streams`]: {
@@ -194,6 +212,7 @@ function directionKinds(direction: 'dl' | 'ul'): Record<string, FilterKind> {
       label: `${name} total streams`,
       hint: 'Sum of the layers of all the carriers',
       mode: 'total',
+      serverType: 'totalNumber',
       typed: true,
       values: mimoValues(direction),
     },
@@ -218,6 +237,7 @@ const bcsKind = (name: string): FilterKind => ({
   hint: 'Bandwidth combination sets. Combos with "All" have every number',
   group: 'Other',
   mode: 'list',
+  serverType: 'bcs',
   comboValues: ({ bcs }) => bcsValues(bcs?.[name]),
 });
 
@@ -230,6 +250,7 @@ export const filterKinds: Record<string, FilterKind> = {
     hint: 'At least one component with this max subcarrier spacing',
     group: 'Other',
     mode: 'carrier',
+    serverType: 'scs',
     unit: 'kHz',
     exact: true,
     values: ({ component }) => {
@@ -246,6 +267,7 @@ export const filterKinds: Record<string, FilterKind> = {
     hint: 'Has UL Tx switch. One configuration must match all your choices',
     group: 'Other',
     mode: 'tx-switch',
+    serverType: 'ulTxSwitch',
   },
 };
 
@@ -363,6 +385,10 @@ export interface FilterChoices {
   /** Ids of the scopes that can match by kind, bands included */
   scopes: Record<string, string[]>;
   txSwitch: Record<TxSwitchField, string[]>;
+  /** Values of the new filters, the best ones if missing */
+  defaults?: Record<string, string>;
+  /** The band pair of UL Tx switching is written by the user */
+  typedPair?: boolean;
 }
 
 /** Return the scopes with at least one of the components. */
@@ -447,6 +473,203 @@ export function getFilterChoices(combos: ComboComponents[]): FilterChoices {
   };
 }
 
+const commonValues: Record<string, string[]> = {
+  'dl-components': [],
+  'dl-mimo': ['1', '2', '4', '6', '8'],
+  'dl-modulation': ['16', '64', '256', '1024'],
+  'dl-carriers': Array.from({ length: 20 }, (_, index) => `${index + 1}`),
+  'dl-streams': ['16'],
+  'ul-components': [],
+  'ul-mimo': ['1', '2', '3', '4'],
+  'ul-modulation': ['16', '64', '256', '1024'],
+  'ul-carriers': Array.from({ length: 8 }, (_, index) => `${index + 1}`),
+  'ul-streams': ['2'],
+};
+
+const nrValues: Record<string, string[]> = {
+  'dl-bw': ['100'],
+  'dl-total-bw': ['200'],
+  'ul-bw': ['100'],
+  'ul-total-bw': ['200'],
+  scs: ['15', '30', '60', '120'],
+};
+
+// BCS go from 0 to 31
+const bcsChoices = [...Array(32).keys()].map(String).concat('All');
+
+const bcsKinds: Record<ComboType, string[]> = {
+  lteca: ['bcs'],
+  endc: ['bcs-lte', 'bcs-nr', 'bcs-intra-endc'],
+  nrca: ['bcs'],
+  nrdc: ['bcs'],
+};
+
+/** The known bands of a kind, to fill the choices without a log. */
+function knownCarriers(kind: string, type: ComboType): Carriers[] {
+  const { direction = 'dl', nrOnly } = filterKinds[kind];
+  const lte = (type === 'lteca' || type === 'endc') && !nrOnly;
+  const nr = type !== 'lteca';
+  return [
+    ...(lte
+      ? getKnownBands(false, direction).map((band) => ({
+          component: { band } as ComponentLte,
+          nr: false,
+        }))
+      : []),
+    ...(nr
+      ? getKnownBands(true, direction).map((band) => ({
+          component: { band } as ComponentNr,
+          nr: true,
+        }))
+      : []),
+  ];
+}
+
+/** The choices of a search in the library, where the combos aren't known. */
+export function getKnownChoices(type: ComboType): FilterChoices {
+  const values = {
+    ...commonValues,
+    ...(type !== 'lteca' && nrValues),
+    ...Object.fromEntries(bcsKinds[type].map((it) => [it, bcsChoices])),
+    ...(type === 'nrca' && { 'ul-tx-switch': [] }),
+  };
+  const collator = new Intl.Collator('en', { numeric: true });
+  const scopesByKind: Record<string, string[]> = {};
+  for (const kind of Object.keys(values)) {
+    const { scoped, direction } = filterKinds[kind];
+    if (scoped) {
+      scopesByKind[kind] = getScopes(
+        knownCarriers(kind, type),
+        collator,
+        direction,
+      );
+    }
+  }
+  return {
+    values,
+    scopes: scopesByKind,
+    txSwitch: {
+      release: ['16', '17', '18'],
+      mode: ['1Tx-1Tx', '1Tx-2Tx', '2Tx-2Tx'],
+      option: ['Dual UL', 'Switched UL'],
+      pair: [],
+    },
+    defaults: {
+      'dl-mimo': '4',
+      'dl-modulation': '256',
+      'dl-carriers': '2',
+      'ul-mimo': '2',
+      'ul-modulation': '256',
+      'ul-carriers': '2',
+      scs: '30',
+    },
+    typedPair: true,
+  };
+}
+
+/** The bands of a scope, to translate the old scopes for the server. */
+export function scopeToBands(scope: string, kind: string, type: ComboType) {
+  const { direction = 'dl', nrOnly } = filterKinds[kind];
+  const hasLte = (type === 'lteca' || type === 'endc') && !nrOnly;
+  const hasNr = type !== 'lteca';
+  const lteBands = hasLte ? getKnownBands(false, direction) : [];
+  const nrBands = hasNr ? getKnownBands(true, direction) : [];
+  const collect = (
+    lte: (band: number) => boolean,
+    nr: (band: number) => boolean,
+  ) =>
+    [...new Set([...lteBands.filter(lte), ...nrBands.filter(nr)])].sort(
+      (a, b) => a - b,
+    );
+  const ul = direction === 'ul';
+  const low = (band: number) => (ul ? isLowBandUl(band) : isLowBand(band));
+  switch (scope) {
+    case 'any':
+    case 'all':
+      return [];
+    case 'fdd':
+      return collect(
+        (band) => isFddOrSdlBand(band, false) || (ul && sulBands.has(band)),
+        (band) => isFddOrSdlBand(band, true) || (ul && sulBands.has(band)),
+      );
+    case 'tdd':
+      return collect(
+        (band) => isTddBand(band, false),
+        (band) => isTddBand(band, true),
+      );
+    case 'low':
+    case 'all-low':
+      return collect(low, low);
+    case 'lte':
+      return collect(
+        () => true,
+        () => false,
+      );
+    case 'nr':
+      return collect(
+        () => false,
+        () => true,
+      );
+    case 'fr1':
+      return collect(
+        () => false,
+        (band) => !isFr2Band(band),
+      );
+    case 'fr2':
+      return collect(
+        () => false,
+        (band) => isFr2Band(band),
+      );
+    default: {
+      const match = /^n?(\d+)$/.exec(scope);
+      if (!match) throw new Error(`Unknown scope "${scope}"`);
+      return [Number(match[1])];
+    }
+  }
+}
+
+/** The carrier target of the server for one of the scopes. */
+export function scopeToTarget(scope: string, kind: string, type: ComboType) {
+  return {
+    bands: scopeToBands(scope, kind, type),
+    match: (scope === 'all' || scope === 'all-low'
+      ? 'all'
+      : 'any') as ChipMatch,
+  };
+}
+
+/** The scope that makes a carrier target, if it can be shown in the form. */
+export function targetToScope(
+  target: { bands?: number[]; match?: ChipMatch },
+  kind: string,
+  type: ComboType,
+) {
+  const match = target.match ?? 'any';
+  const bands = [...new Set(target.bands ?? [])].sort((a, b) => a - b);
+  if (bands.length === 0) {
+    if (match === 'any') return 'any';
+    if (match === 'all') return 'all';
+    throw new Error('Unsupported carrier target');
+  }
+  const collator = new Intl.Collator('en', { numeric: true });
+  const candidates = getScopes(
+    knownCarriers(kind, type),
+    collator,
+    filterKinds[kind].direction,
+  );
+  for (const scope of candidates) {
+    const value = scopeToTarget(scope, kind, type);
+    if (value.match !== match || value.bands.length !== bands.length) continue;
+    if (value.bands.every((band, index) => band === bands[index])) {
+      return scope;
+    }
+  }
+  if (bands.length === 1 && match === 'any') {
+    return type === 'lteca' ? String(bands[0]) : `n${bands[0]}`;
+  }
+  throw new Error('Unsupported carrier target');
+}
+
 export const isBandScope = (scope: string) => !(scope in scopes);
 
 export function getScopeLabel(
@@ -466,6 +689,27 @@ export function getScopeLabel(
 /** Never used again, or a new filter would get the state of an old one */
 let nextId = 0;
 
+/** A filter as it is when the user adds it. */
+export function newComboFilter(
+  kind: string,
+  { values, defaults }: FilterChoices,
+): ComboFilter {
+  const { mode, typed, exact } = filterKinds[kind];
+  const best = defaults?.[kind] ?? values[kind]?.at(-1) ?? '';
+  return {
+    id: nextId++,
+    kind,
+    operator: exact ? '=' : '>=',
+    value: mode === 'components' || typed ? '' : best,
+    scope: 'any',
+    text: '',
+    search: [],
+    selected: [],
+    match: 'any',
+    txSwitch: { release: '', mode: '', option: '', pair: '' },
+  };
+}
+
 /** Add a filter with its initial value to the ones of a table */
 export function addFilter(
   filters: ComboFilter[],
@@ -482,6 +726,7 @@ export function addFilter(
       operator: exact ? '=' : '>=',
       value: mode === 'components' || typed ? '' : (values.at(-1) ?? ''),
       scope: 'any',
+      text: '',
       search: [],
       selected: [],
       match: 'any',

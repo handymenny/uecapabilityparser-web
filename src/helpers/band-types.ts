@@ -5,6 +5,30 @@ export const nrTddBands = new Set([
 ]);
 export const sulBands = new Set([80, 81, 82, 83, 84, 86, 89, 95, 97, 98, 99]);
 
+const sdlBands = { lte: [29, 32, 67, 69], nr: [29, 67, 75, 76] };
+
+/** Bands of the specifications, to choose one without a log */
+const lteBands = [
+  1, 2, 3, 4, 5, 7, 8, 11, 12, 13, 14, 17, 18, 19, 20, 21, 24, 25, 26, 28, 29,
+  30, 31, 32, 34, 38, 39, 40, 41, 42, 43, 46, 48, 66, 67, 69, 70, 71, 72, 74,
+  85, 87, 88,
+];
+const nrBands = [
+  1, 2, 3, 5, 7, 8, 12, 13, 14, 18, 20, 24, 25, 26, 28, 29, 30, 34, 38, 39, 40,
+  41, 46, 47, 48, 50, 51, 53, 54, 65, 66, 67, 70, 71, 74, 75, 76, 77, 78, 79,
+  80, 81, 82, 83, 84, 85, 86, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100,
+  101, 102, 104, 105, 106, 109, 257, 258, 259, 260, 261, 262, 263,
+];
+
+/** All the known bands that can have this direction. */
+export function getKnownBands(nr: boolean, direction: 'dl' | 'ul') {
+  const others = direction === 'ul' ? sdlBands[nr ? 'nr' : 'lte'] : [];
+  return (nr ? nrBands : lteBands).filter(
+    (it) =>
+      !others.includes(it) && !(nr && direction === 'dl' && sulBands.has(it)),
+  );
+}
+
 export const isFr2Band = (band: number) => band > 256;
 
 export function isTddBand(band: number, nr: boolean) {

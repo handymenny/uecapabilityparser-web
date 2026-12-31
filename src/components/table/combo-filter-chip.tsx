@@ -20,6 +20,7 @@ import {
   isBandScope,
 } from '~/helpers/combo-filters';
 import { ComboSearchError, parseComboSearch } from '~/helpers/combo-search';
+import ChipInput from './chip-input';
 import ChipSelect from './chip-select';
 import ChipTag from './chip-tag';
 import FilterChip from './filter-chip';
@@ -32,8 +33,10 @@ interface Props {
   /** Scopes that can match */
   scopes: string[];
   txSwitch: FilterChoices['txSwitch'];
+  typedPair?: boolean;
   /** The kinds of the directions that can be chosen */
   directionKinds: string[];
+  fullWidth?: boolean;
   onChange$: PropFunction<(changes: Partial<ComboFilter>) => void>;
   onRemove$: PropFunction<() => void>;
 }
@@ -92,6 +95,10 @@ export default component$((props: Props) => {
   const hint = mode === 'components' ? componentHints[type] : kind.hint;
   const error = useSignal<string | undefined>();
   const input = useSignal<HTMLInputElement>();
+  // Only at the start, then the text belongs to the input
+  const initialText = useSignal(
+    mode === 'components' ? filter.text : filter.value,
+  );
 
   // The chip has just been added, let the user type if it's empty
   // eslint-disable-next-line qwik/no-use-visible-task
@@ -136,6 +143,8 @@ export default component$((props: Props) => {
         errorId={errorId}
         hint={hint}
         hintId={hintId}
+        fullWidth={props.fullWidth}
+        spread={props.fullWidth}
         onRemove$={onRemove$}
       >
         {directionSelect}
@@ -143,12 +152,15 @@ export default component$((props: Props) => {
           ref={input}
           id={id}
           type="text"
-          value={filter.text}
           autocomplete="off"
           placeholder={`e.g. ${examples[type][direction!]}`}
+          value={initialText.value}
           aria-invalid={error.value !== undefined}
           aria-describedby={error.value !== undefined ? errorId : hintId}
-          class="w-48 min-w-0 appearance-none bg-transparent py-1 placeholder:text-gray-400 focus:outline-hidden dark:placeholder:text-zinc-400"
+          class={
+            (props.fullWidth ? 'min-w-0 flex-1 ' : 'w-48 min-w-0 ') +
+            'appearance-none bg-transparent py-1 placeholder:text-gray-400 focus:outline-hidden max-sm:in-data-stacked:flex-1 dark:placeholder:text-zinc-400'
+          }
           onInput$={(_, element) => {
             try {
               const search = parseComboSearch(element.value, type, direction);
@@ -184,6 +196,8 @@ export default component$((props: Props) => {
         controlId={id}
         hint={hint}
         hintId={hintId}
+        fullWidth={props.fullWidth}
+        spread={props.fullWidth}
         onRemove$={onRemove$}
       >
         <ChipSelect
@@ -226,6 +240,8 @@ export default component$((props: Props) => {
         controlId={`${id}-release`}
         hint={hint}
         hintId={hintId}
+        fullWidth={props.fullWidth}
+        spread={props.fullWidth}
         onRemove$={onRemove$}
       >
         {txSwitchFields
@@ -251,6 +267,17 @@ export default component$((props: Props) => {
               }
             />
           ))}
+        {props.typedPair && (
+          <ChipInput
+            label={`${label} band pair`}
+            placeholder="e.g. n1-n78"
+            value={filter.txSwitch.pair}
+            class="w-36"
+            onText$={(pair) =>
+              onChange$({ txSwitch: { ...filter.txSwitch, pair } })
+            }
+          />
+        )}
       </FilterChip>
     );
   }
@@ -269,6 +296,8 @@ export default component$((props: Props) => {
       controlId={id}
       hint={hint}
       hintId={hintId}
+      fullWidth={props.fullWidth}
+      spread={props.fullWidth}
       onRemove$={onRemove$}
     >
       {directionSelect}
@@ -288,6 +317,7 @@ export default component$((props: Props) => {
           aria-describedby={hintId}
           min="0"
           placeholder={props.values.at(-1)}
+          value={initialText.value}
           class="w-14 min-w-0 [appearance:textfield] bg-transparent py-1 placeholder:text-gray-400 focus:outline-hidden dark:placeholder:text-zinc-400 [&::-webkit-inner-spin-button]:appearance-none"
           onInput$={(_, element) => onChange$({ value: element.value })}
         />
